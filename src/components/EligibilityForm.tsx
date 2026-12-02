@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, AlertCircle, RotateCcw } from 'lucide-react';
+import { CheckCircle2, AlertCircle, RotateCcw, ClipboardCheck } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteContent';
+import { CountryIcon } from './StrokedIcons';
 
 export const EligibilityForm: React.FC = () => {
   const [fullName, setFullName] = useState('');
@@ -155,8 +156,13 @@ export const EligibilityForm: React.FC = () => {
           </div>
           <div>
             <span className="text-slate-500 block">Preferred Destination</span>
-            <span className="font-semibold text-slate-900 mt-0.5 block">
-              {confirmation.summary.preferredCountry}
+            <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 mt-0.5">
+              <CountryIcon
+                country={confirmation.summary.preferredCountry}
+                className="w-3.5 h-3.5 text-sky-700 shrink-0"
+                strokeWidth={1.75}
+              />
+              <span>{confirmation.summary.preferredCountry}</span>
             </span>
           </div>
           <div>
@@ -280,28 +286,44 @@ export const EligibilityForm: React.FC = () => {
         </div>
       </div>
 
-      {/* Row 2: Academic & Destination Preferences */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div>
-          <label htmlFor="elig-country" className="block text-xs font-semibold text-slate-800 mb-1.5">
-            Preferred Country <span className="text-rose-600">*</span>
-          </label>
-          <select
-            id="elig-country"
-            required
-            value={preferredCountry}
-            onChange={(e) => setPreferredCountry(e.target.value)}
-            className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 outline-none"
-          >
-            <option value="">Select Country</option>
-            {SITE_CONFIG.countriesList.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+      {/* Row 2: Preferred Country Interactive Selector with Stroked Country Icons */}
+      <div className="space-y-2">
+        <span className="block text-xs font-semibold text-slate-800">
+          Preferred Country <span className="text-rose-600">*</span>
+        </span>
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="group"
+          aria-label="Select your preferred study destination country"
+        >
+          {SITE_CONFIG.countriesList.map((country) => {
+            const active = preferredCountry === country;
+            return (
+              <button
+                key={country}
+                type="button"
+                onClick={() => setPreferredCountry(country)}
+                aria-pressed={active}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  active
+                    ? 'bg-sky-700 text-white border-sky-700 font-semibold shadow-xs'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white hover:border-sky-300 hover:text-sky-700'
+                }`}
+              >
+                <CountryIcon
+                  country={country}
+                  className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-sky-700'}`}
+                  strokeWidth={active ? 2.1 : 1.75}
+                />
+                <span>{country}</span>
+              </button>
+            );
+          })}
         </div>
+      </div>
 
+      {/* Row 3: Academic & Intake Preferences */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div>
           <label htmlFor="elig-qualification" className="block text-xs font-semibold text-slate-800 mb-1.5">
             Current Qualification <span className="text-rose-600">*</span>
@@ -457,9 +479,10 @@ export const EligibilityForm: React.FC = () => {
         <button
           type="submit"
           disabled={submitting}
-          className="px-7 py-3.5 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 disabled:opacity-60 rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 active:bg-sky-900 disabled:opacity-60 rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
-          {submitting ? 'Evaluating Profile...' : 'Capture My Eligibility'}
+          <ClipboardCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span>{submitting ? 'Evaluating Profile...' : 'Capture My Eligibility'}</span>
         </button>
       </div>
     </form>

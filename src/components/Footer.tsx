@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CalendarCheck } from 'lucide-react';
 import { DESTINATIONS, SERVICES, SITE_CONFIG } from '../data/siteContent';
+import { CountryIcon, ServiceIcon } from './StrokedIcons';
 
 interface FooterProps {
   onOpenCounseling: (defaultCountry?: string, source?: string) => void;
@@ -40,9 +42,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCounseling }) => {
               <button
                 type="button"
                 onClick={() => onOpenCounseling(undefined, 'Footer Counseling CTA')}
-                className="px-4 py-2.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-500 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-500 active:bg-sky-700 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
-                Book Free Counseling
+                <CalendarCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>Book Free Counseling</span>
               </button>
             </div>
           </div>
@@ -57,9 +60,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCounseling }) => {
                 <li key={dest.slug}>
                   <Link
                     to={`/destinations/${dest.slug}`}
-                    className="text-slate-400 hover:text-sky-400 transition-colors"
+                    className="group inline-flex items-center gap-2 text-slate-400 hover:text-sky-400 transition-colors"
                   >
-                    {dest.name}
+                    <CountryIcon
+                      country={dest.slug}
+                      className="w-4 h-4 text-sky-400/80 group-hover:text-sky-300 shrink-0 transition-colors"
+                      strokeWidth={1.75}
+                    />
+                    <span>{dest.name}</span>
                   </Link>
                 </li>
               ))}
@@ -76,9 +84,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCounseling }) => {
                 <li key={svc.slug}>
                   <Link
                     to={`/services/${svc.slug}`}
-                    className="text-slate-400 hover:text-sky-400 transition-colors"
+                    className="group inline-flex items-center gap-2 text-slate-400 hover:text-sky-400 transition-colors"
                   >
-                    {svc.navTitle}
+                    <ServiceIcon
+                      slug={svc.slug}
+                      className="w-4 h-4 text-sky-400/80 group-hover:text-sky-300 shrink-0 transition-colors"
+                      strokeWidth={1.75}
+                    />
+                    <span>{svc.navTitle}</span>
                   </Link>
                 </li>
               ))}
@@ -91,11 +104,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCounseling }) => {
               Student Desk & Company
             </h3>
             <ul className="space-y-2.5 text-sm">
-              <li>
-                <Link to="/course-finder" className="text-slate-400 hover:text-sky-400 transition-colors">
-                  Course &amp; Pathway Finder
-                </Link>
-              </li>
               <li>
                 <Link to="/scholarships" className="text-slate-400 hover:text-sky-400 transition-colors">
                   Scholarship Desk

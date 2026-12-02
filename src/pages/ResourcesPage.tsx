@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, Download, BookOpen, Check, Printer, X } from 'lucide-react';
 import { RESOURCES, ResourceItem } from '../data/siteContent';
-import { ResourceGuideVectorBadge } from '../components/VisualArtwork';
 import { PageSEO } from '../components/PageSEO';
 
 interface ResourcesPageProps {
@@ -128,7 +127,6 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ onOpenCounseling }
                 className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-5 hover:border-sky-300 transition-colors"
               >
                 <div className="space-y-3">
-                  <ResourceGuideVectorBadge category={res.category} className="w-10 h-10" />
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                     <span className="font-semibold text-sky-700">{res.category}</span>
                     <span aria-hidden="true">·</span>

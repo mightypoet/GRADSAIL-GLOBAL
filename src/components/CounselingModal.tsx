@@ -1,35 +1,26 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { X, CheckCircle2, AlertCircle, Compass } from 'lucide-react';
-import { SITE_CONFIG, COUNTRY_DIAL_CODES } from '../data/siteContent';
+import { X, CheckCircle2, AlertCircle, CalendarCheck } from 'lucide-react';
+import { SITE_CONFIG } from '../data/siteContent';
+import { CountryIcon } from './StrokedIcons';
 
-interface CounselingDrawerProps {
+interface CounselingModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultCountry?: string;
-  defaultLevel?: string;
-  defaultSubject?: string;
   sourcePage?: string;
 }
 
-export const CounselingModal: React.FC<CounselingDrawerProps> = ({
+export const CounselingModal: React.FC<CounselingModalProps> = ({
   isOpen,
   onClose,
   defaultCountry = '',
-  defaultLevel = '',
-  defaultSubject = '',
-  sourcePage = 'Site-Wide Counseling Drawer',
+  sourcePage = 'Site-Wide Counseling Pop-up',
 }) => {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [countryCode, setCountryCode] = useState('+91');
+  const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [preferredIntake, setPreferredIntake] = useState('');
-  const [studyLevel, setStudyLevel] = useState(defaultLevel);
-  const [preferredSubject, setPreferredSubject] = useState(defaultSubject);
   const [targetCountry, setTargetCountry] = useState(defaultCountry);
-  const [additionalCountries, setAdditionalCountries] = useState<string[]>([]);
   const [privacyConsent, setPrivacyConsent] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
@@ -39,36 +30,23 @@ export const CounselingModal: React.FC<CounselingDrawerProps> = ({
     submittedAt: string;
     fullName: string;
     targetCountry: string;
-    additionalCountries: string[];
   } | null>(null);
 
   const firstInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (defaultCountry) setTargetCountry(defaultCountry);
+    if (defaultCountry) {
+      setTargetCountry(defaultCountry);
+    }
   }, [defaultCountry]);
-
-  useEffect(() => {
-    if (defaultLevel) setStudyLevel(defaultLevel);
-  }, [defaultLevel]);
-
-  useEffect(() => {
-    if (defaultSubject) setPreferredSubject(defaultSubject);
-  }, [defaultSubject]);
 
   useEffect(() => {
     if (isOpen) {
       setErrorMessage(null);
-      document.body.style.overflow = 'hidden';
       setTimeout(() => {
         firstInputRef.current?.focus();
-      }, 80);
-    } else {
-      document.body.style.overflow = '';
+      }, 60);
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -83,26 +61,16 @@ export const CounselingModal: React.FC<CounselingDrawerProps> = ({
 
   if (!isOpen) return null;
 
-  const toggleAdditionalCountry = (country: string) => {
-    setAdditionalCountries((prev) =>
-      prev.includes(country) ? prev.filter((c) => c !== country) : [...prev, country]
-    );
-  };
-
   const validateAndSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
-    if (firstName.trim().length < 2) {
-      setErrorMessage('Please enter your first name.');
+    if (fullName.trim().length < 2) {
+      setErrorMessage('Please enter your full name.');
       return;
     }
-    if (lastName.trim().length < 1) {
-      setErrorMessage('Please enter your last name.');
-      return;
-    }
-    if (!/^[\d\s\-()]{6,15}$/.test(phone.trim()) && !/^[+\d][\d\s\-()]{6,20}$/.test(phone.trim())) {
-      setErrorMessage('Please enter a valid phone or WhatsApp number.');
+    if (!/^[+\d][\d\s\-()]{6,20}$/.test(phone.trim())) {
+      setErrorMessage('Please enter a valid phone or WhatsApp number (including country code if applicable).');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
@@ -110,11 +78,11 @@ export const CounselingModal: React.FC<CounselingDrawerProps> = ({
       return;
     }
     if (!targetCountry) {
-      setErrorMessage('Please select your primary target destination.');
+      setErrorMessage('Please select your target study destination.');
       return;
     }
     if (!privacyConsent) {
-      setErrorMessage('Please agree to the Privacy Policy before submitting.');
+      setErrorMessage('Please agree to the privacy consent to schedule your counseling session.');
       return;
     }
 
@@ -124,17 +92,10 @@ export const CounselingModal: React.FC<CounselingDrawerProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
-          fullName: `${firstName.trim()} ${lastName.trim()}`.trim(),
-          countryCode,
+          fullName: fullName.trim(),
           phone: phone.trim(),
           email: email.trim(),
           targetCountry,
-          additionalCountries: additionalCountries.filter((c) => c !== targetCountry),
-          preferredIntake: preferredIntake || 'Flexible / Next Available',
-          studyLevel: studyLevel || 'Not specified',
-          preferredSubject: preferredSubject.trim(),
           privacyConsent,
           sourcePage,
         }),
@@ -148,9 +109,8 @@ export const CounselingModal: React.FC<CounselingDrawerProps> = ({
       setSubmissionResult({
         referenceId: data.referenceId,
         submittedAt: data.submittedAt,
-        fullName: `${firstName.trim()} ${lastName.trim()}`.trim(),
+        fullName: fullName.trim(),
         targetCountry,
-        additionalCountries: additionalCountries.filter((c) => c !== targetCountry),
       });
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'An unexpected error occurred.');
@@ -159,108 +119,88 @@ export const CounselingModal: React.FC<CounselingDrawerProps> = ({
     }
   };
 
-  const resetAndClose = () => {
+  const resetModal = () => {
     setSubmissionResult(null);
-    setFirstName('');
-    setLastName('');
+    setFullName('');
     setPhone('');
     setEmail('');
-    setPreferredIntake('');
-    setAdditionalCountries([]);
     setPrivacyConsent(false);
     onClose();
   };
 
-  const extraOptions = SITE_CONFIG.countriesList.filter(
-    (c) => c !== 'Other' && c !== targetCountry
-  );
-
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-950/65 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="counseling-drawer-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
+      aria-labelledby="counseling-modal-title"
     >
-      {/* Right-Side Slide-Over Drawer */}
-      <aside className="relative w-full max-w-xl bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col overflow-hidden">
-        {/* Drawer Header */}
-        <div className="bg-slate-950 px-6 py-5 flex items-start justify-between gap-4 text-white shrink-0 border-b border-slate-800">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-semibold text-sky-400">
-              <Compass className="w-4 h-4" />
-              <span>GRADSAIL GLOBAL COUNSELING DESK</span>
-            </div>
-            <h2 id="counseling-drawer-title" className="font-display text-xl sm:text-2xl font-bold">
-              Take the first step toward studying abroad!
-            </h2>
-            <p className="text-xs text-slate-300">
-              Book Your Free Counseling Session — transparent course shortlisting &amp; visa guidance.
+      <div className="relative w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+        {/* Top Navy Header Strip */}
+        <div className="bg-slate-900 px-6 py-5 flex items-start justify-between gap-4 text-white">
+          <div>
+            <p className="text-xs font-medium text-sky-300 tracking-wide">
+              GRADSAIL GLOBAL COUNSELING DESK
             </p>
+            <h2 id="counseling-modal-title" className="font-display text-xl font-bold mt-1">
+              Book Your Free Counseling Session
+            </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close counseling drawer"
-            className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+            aria-label="Close counseling popup"
+            className="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Scrollable Drawer Body */}
-        <div className="flex-1 overflow-y-auto p-6 sm:p-7">
+        <div className="p-6">
           {submissionResult ? (
-            <div className="space-y-5 py-2">
-              <div className="flex items-start gap-3.5 p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+            <div className="space-y-4 py-2">
+              <div className="flex items-start gap-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
                 <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
                 <div>
                   <h3 className="font-display font-bold text-base">
-                    Free Counseling Slot Requested
+                    Counseling Request Confirmed
                   </h3>
                   <p className="text-sm text-emerald-800 mt-1">
-                    Thank you, <span className="font-semibold">{submissionResult.fullName}</span>. Your counseling inquiry has been registered with our advisory desk.
+                    Thank you, <span className="font-semibold">{submissionResult.fullName}</span>. Your session inquiry for{' '}
+                    <span className="font-semibold">{submissionResult.targetCountry}</span> has been recorded.
                   </p>
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-2">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Booking Reference:</span>
-                  <span className="font-mono font-semibold text-slate-900">
-                    {submissionResult.referenceId}
+                  <span className="font-medium text-slate-500">Booking Reference:</span>
+                  <span className="font-mono font-semibold text-slate-900">{submissionResult.referenceId}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="font-medium text-slate-500">Target Destination:</span>
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+                    <CountryIcon
+                      country={submissionResult.targetCountry}
+                      className="w-3.5 h-3.5 text-sky-700 shrink-0"
+                      strokeWidth={1.75}
+                    />
+                    <span>{submissionResult.targetCountry}</span>
                   </span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500">Primary Destination:</span>
-                  <span className="font-semibold text-slate-900">
-                    {submissionResult.targetCountry}
-                  </span>
-                </div>
-                {submissionResult.additionalCountries.length > 0 && (
-                  <div className="flex justify-between gap-4">
-                    <span className="text-slate-500 shrink-0">Also Considering:</span>
-                    <span className="font-semibold text-slate-900 text-right">
-                      {submissionResult.additionalCountries.join(', ')}
-                    </span>
-                  </div>
-                )}
               </div>
 
-              <div className="space-y-2 text-xs text-slate-600 bg-sky-50/60 border border-sky-200/80 p-4 rounded-xl">
-                <p className="font-semibold text-slate-900">What Happens Next:</p>
-                <p>1. A dedicated destination advisor reviews your intake, study level, and subject preference.</p>
-                <p>2. We connect with you via your phone/WhatsApp or email to confirm your 1-on-1 counseling slot.</p>
+              <div className="text-xs text-slate-600 space-y-1">
+                <p className="font-semibold text-slate-800">What Happens Next:</p>
+                <p>1. A Gradsail Global destination advisor reviews your preferred country and profile.</p>
+                <p>2. We reach out via your provided phone/WhatsApp or email to schedule your 1-on-1 counseling slot.</p>
               </div>
 
               <div className="pt-2 flex justify-end">
                 <button
                   type="button"
-                  onClick={resetAndClose}
-                  className="px-6 py-3 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-xl transition-colors cursor-pointer"
+                  onClick={resetModal}
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg transition-colors cursor-pointer"
                 >
                   Done
                 </button>
@@ -268,6 +208,10 @@ export const CounselingModal: React.FC<CounselingDrawerProps> = ({
             </div>
           ) : (
             <form onSubmit={validateAndSubmit} className="space-y-4" noValidate>
+              <p className="text-sm text-slate-600">
+                Connect with an advisor for honest, transparent guidance on university shortlisting, scholarships, and visa preparation.
+              </p>
+
               {errorMessage && (
                 <div
                   role="alert"
@@ -278,76 +222,45 @@ export const CounselingModal: React.FC<CounselingDrawerProps> = ({
                 </div>
               )}
 
-              {/* First Name & Last Name */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="drawer-firstName" className="block text-xs font-semibold text-slate-800 mb-1.5">
-                    First Name <span className="text-rose-600">*</span>
+                  <label htmlFor="modal-fullName" className="block text-xs font-semibold text-slate-800 mb-1.5">
+                    Full Name <span className="text-rose-600">*</span>
                   </label>
                   <input
                     ref={firstInputRef}
-                    id="drawer-firstName"
+                    id="modal-fullName"
                     type="text"
                     required
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="First name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Enter full name"
                     className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 outline-none"
                   />
                 </div>
+
                 <div>
-                  <label htmlFor="drawer-lastName" className="block text-xs font-semibold text-slate-800 mb-1.5">
-                    Last Name <span className="text-rose-600">*</span>
+                  <label htmlFor="modal-phone" className="block text-xs font-semibold text-slate-800 mb-1.5">
+                    Phone / WhatsApp <span className="text-rose-600">*</span>
                   </label>
                   <input
-                    id="drawer-lastName"
-                    type="text"
-                    required
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Last name"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Phone with Country Code Selector (+91 default) */}
-              <div>
-                <label htmlFor="drawer-phone" className="block text-xs font-semibold text-slate-800 mb-1.5">
-                  Phone / WhatsApp Number <span className="text-rose-600">*</span>
-                </label>
-                <div className="flex gap-2">
-                  <select
-                    aria-label="Country dial code"
-                    value={countryCode}
-                    onChange={(e) => setCountryCode(e.target.value)}
-                    className="w-36 px-2.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-slate-50 focus:border-sky-600 outline-none shrink-0"
-                  >
-                    {COUNTRY_DIAL_CODES.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    id="drawer-phone"
+                    id="modal-phone"
                     type="tel"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="98765 43210"
-                    className="flex-1 min-w-0 px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 outline-none"
+                    placeholder="+91 98765 43210"
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 outline-none"
                   />
                 </div>
               </div>
 
-              {/* Email */}
               <div>
-                <label htmlFor="drawer-email" className="block text-xs font-semibold text-slate-800 mb-1.5">
+                <label htmlFor="modal-email" className="block text-xs font-semibold text-slate-800 mb-1.5">
                   Email Address <span className="text-rose-600">*</span>
                 </label>
                 <input
-                  id="drawer-email"
+                  id="modal-email"
                   type="email"
                   required
                   value={email}
@@ -357,124 +270,51 @@ export const CounselingModal: React.FC<CounselingDrawerProps> = ({
                 />
               </div>
 
-              {/* Preferred Intake & Study Level */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="drawer-intake" className="block text-xs font-semibold text-slate-800 mb-1.5">
-                    Preferred Intake
-                  </label>
-                  <select
-                    id="drawer-intake"
-                    value={preferredIntake}
-                    onChange={(e) => setPreferredIntake(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:border-sky-600 outline-none"
-                  >
-                    <option value="">Select Intake</option>
-                    {SITE_CONFIG.intakes.map((intake) => (
-                      <option key={intake} value={intake}>
-                        {intake}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label htmlFor="drawer-level" className="block text-xs font-semibold text-slate-800 mb-1.5">
-                    Study Level
-                  </label>
-                  <select
-                    id="drawer-level"
-                    value={studyLevel}
-                    onChange={(e) => setStudyLevel(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:border-sky-600 outline-none"
-                  >
-                    <option value="">Select Level</option>
-                    <option value="Undergraduate">Undergraduate (Bachelor&apos;s)</option>
-                    <option value="Postgraduate">Postgraduate (Master&apos;s)</option>
-                    <option value="Doctoral / PhD">Doctoral / PhD</option>
-                    <option value="Diploma / Foundation">Diploma / Foundation</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Preferred Subject & Primary Target Destination */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="drawer-subject" className="block text-xs font-semibold text-slate-800 mb-1.5">
-                    Preferred Subject
-                  </label>
-                  <input
-                    id="drawer-subject"
-                    type="text"
-                    value={preferredSubject}
-                    onChange={(e) => setPreferredSubject(e.target.value)}
-                    placeholder="e.g., Data Science, MBA, Law"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="drawer-country" className="block text-xs font-semibold text-slate-800 mb-1.5">
-                    Primary Target Destination <span className="text-rose-600">*</span>
-                  </label>
-                  <select
-                    id="drawer-country"
-                    required
-                    value={targetCountry}
-                    onChange={(e) => setTargetCountry(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:border-sky-600 outline-none"
-                  >
-                    <option value="">Select Country</option>
-                    {SITE_CONFIG.countriesList.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Multi-Select Additional Countries */}
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <p className="text-xs font-semibold text-slate-800">
-                  Also Interested In? <span className="text-slate-400 font-normal">(Optional multi-select)</span>
-                </p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {extraOptions.map((c) => {
-                    const checked = additionalCountries.includes(c);
+              <div className="space-y-1.5">
+                <span className="block text-xs font-semibold text-slate-800">
+                  Target Country <span className="text-rose-600">*</span>
+                </span>
+                <div
+                  className="flex flex-wrap items-center gap-1.5"
+                  role="group"
+                  aria-label="Select preferred destination country"
+                >
+                  {SITE_CONFIG.countriesList.map((country) => {
+                    const active = targetCountry === country;
                     return (
-                      <label
-                        key={c}
-                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors ${
-                          checked
-                            ? 'bg-sky-50 border-sky-300 text-sky-900 font-medium'
-                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      <button
+                        key={country}
+                        type="button"
+                        onClick={() => setTargetCountry(country)}
+                        aria-pressed={active}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          active
+                            ? 'bg-sky-700 text-white border-sky-700 font-semibold shadow-xs'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white hover:border-sky-300 hover:text-sky-700'
                         }`}
                       >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleAdditionalCountry(c)}
-                          className="w-3.5 h-3.5 rounded border-slate-300 text-sky-700"
+                        <CountryIcon
+                          country={country}
+                          className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-white' : 'text-sky-700'}`}
+                          strokeWidth={active ? 2.1 : 1.75}
                         />
-                        <span className="truncate">{c}</span>
-                      </label>
+                        <span>{country}</span>
+                      </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Privacy Consent */}
               <div className="flex items-start gap-2.5 pt-1">
                 <input
-                  id="drawer-consent"
+                  id="modal-consent"
                   type="checkbox"
                   checked={privacyConsent}
                   onChange={(e) => setPrivacyConsent(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600"
+                  className="mt-1 w-4 h-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600"
                 />
-                <label htmlFor="drawer-consent" className="text-xs text-slate-600 leading-relaxed">
-                  I agree to Gradsail Global contacting me regarding my study abroad inquiry in accordance with the{' '}
+                <label htmlFor="modal-consent" className="text-xs text-slate-600 leading-relaxed">
+                  I consent to Gradsail Global contacting me regarding my study abroad inquiry in accordance with the{' '}
                   <Link
                     to="/privacy-policy"
                     onClick={onClose}
@@ -489,14 +329,15 @@ export const CounselingModal: React.FC<CounselingDrawerProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3.5 px-5 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 disabled:opacity-60 rounded-xl shadow-xs transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 active:bg-sky-900 disabled:opacity-60 rounded-lg shadow-xs transition-colors cursor-pointer"
               >
-                {submitting ? 'Submitting Request...' : 'Submit & Get Started'}
+                <CalendarCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>{submitting ? 'Submitting Request...' : 'Submit & Get Started'}</span>
               </button>
             </form>
           )}
         </div>
-      </aside>
+      </div>
     </div>
   );
 };
