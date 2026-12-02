@@ -92,6 +92,11 @@ export const Footer: React.FC<FooterProps> = ({ onOpenCounseling }) => {
             </h3>
             <ul className="space-y-2.5 text-sm">
               <li>
+                <Link to="/course-finder" className="text-slate-400 hover:text-sky-400 transition-colors">
+                  Course &amp; Pathway Finder
+                </Link>
+              </li>
+              <li>
                 <Link to="/scholarships" className="text-slate-400 hover:text-sky-400 transition-colors">
                   Scholarship Desk
                 </Link>

@@ -84,6 +84,7 @@ async function startServer() {
       '/services/apostille-legal-attestation',
       '/services/language-coaching-hub',
       '/services/pre-departure-accommodation',
+      '/course-finder',
       '/scholarships',
       '/resources',
       '/about',
@@ -181,12 +182,36 @@ ${routes
     });
   });
 
-  // API: Counseling Booking (Modal, Destination Page, or Service Page)
+  // API: Counseling Booking (Slide-Over Drawer, Destination Page, or Service Page)
   app.post('/api/counseling', (req, res) => {
-    const { fullName, phone, email, targetCountry, preferredService, studyIntake, notes, privacyConsent, sourcePage } =
-      req.body || {};
+    const {
+      fullName,
+      firstName,
+      lastName,
+      countryCode,
+      phone,
+      email,
+      targetCountry,
+      additionalCountries,
+      preferredService,
+      studyIntake,
+      preferredIntake,
+      studyLevel,
+      preferredSubject,
+      notes,
+      privacyConsent,
+      sourcePage,
+    } = req.body || {};
 
-    if (!fullName || typeof fullName !== 'string' || fullName.trim().length < 2) {
+    const resolvedFullName =
+      typeof fullName === 'string' && fullName.trim().length > 0
+        ? fullName.trim()
+        : [firstName, lastName]
+            .filter((v): v is string => typeof v === 'string' && v.trim().length > 0)
+            .map((v) => v.trim())
+            .join(' ');
+
+    if (!resolvedFullName || resolvedFullName.length < 2) {
       return res.status(400).json({ error: 'Please enter your full name.' });
     }
     if (!phone || typeof phone !== 'string' || !PHONE_REGEX.test(phone.trim())) {
@@ -202,13 +227,26 @@ ${routes
       return res.status(400).json({ error: 'Please agree to the privacy policy before submitting.' });
     }
 
+    const formattedPhone = countryCode && !phone.trim().startsWith('+')
+      ? `${String(countryCode).trim()} ${phone.trim()}`
+      : phone.trim();
+    const resolvedIntake = preferredIntake || studyIntake || 'Flexible / Next Available';
+    const extraDestinations = Array.isArray(additionalCountries)
+      ? additionalCountries.filter((c): c is string => typeof c === 'string' && c.trim().length > 0)
+      : [];
+
     const record = saveSubmission('counseling', 'GS-COUNSEL', {
-      fullName: fullName.trim(),
-      phone: phone.trim(),
+      fullName: resolvedFullName,
+      firstName: typeof firstName === 'string' ? firstName.trim() : '',
+      lastName: typeof lastName === 'string' ? lastName.trim() : '',
+      phone: formattedPhone,
       email: email.trim(),
       targetCountry,
+      additionalCountries: extraDestinations,
       preferredService: preferredService || 'General Study Abroad Counseling',
-      studyIntake: studyIntake || 'Flexible / Next Available',
+      studyIntake: resolvedIntake,
+      studyLevel: studyLevel || 'Not specified',
+      preferredSubject: preferredSubject ? String(preferredSubject).trim() : '',
       notes: notes ? String(notes).trim() : '',
       sourcePage: sourcePage || 'Site-Wide Counseling Form',
       privacyConsent: Boolean(privacyConsent),
@@ -219,8 +257,12 @@ ${routes
       referenceId: record.id,
       submittedAt: record.createdAt,
       summary: {
-        fullName: fullName.trim(),
+        fullName: resolvedFullName,
         targetCountry,
+        additionalCountries: extraDestinations,
+        studyIntake: resolvedIntake,
+        studyLevel: studyLevel || 'Not specified',
+        preferredSubject: preferredSubject ? String(preferredSubject).trim() : '',
         preferredService: preferredService || 'General Study Abroad Counseling',
       },
     });
