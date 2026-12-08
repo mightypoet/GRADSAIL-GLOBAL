@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Search, RotateCcw, ArrowRight, Bookmark, Check } from 'lucide-react';
 import { COURSE_PATHWAYS, CoursePathwayItem } from '../data/siteContent';
 import { DestinationArtwork } from '../components/VisualArtwork';
+import { CountryFlag, CountryFlagBadge } from '../components/CountryFlagBadge';
 import { PageSEO } from '../components/PageSEO';
 
 interface CourseFinderPageProps {
@@ -131,16 +132,16 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
       />
 
       {/* Header Banner */}
-      <section className="bg-slate-950 text-white py-14 lg:py-18 border-b border-slate-800">
+      <section className="bg-white text-[#0E1E25] py-14 lg:py-18 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
-            <p className="text-xs font-semibold text-sky-400 tracking-wider">
+            <p className="text-xs font-bold text-[#2835D6] tracking-wider">
               GRADSAIL GLOBAL COURSE &amp; PATHWAY FINDER
             </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">
+            <h1 className="font-serif-display text-3xl sm:text-5xl font-bold tracking-tight text-[#0E1E25]">
               Find Your Global Degree Pathway
             </h1>
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
               Filter academic tracks across our six study destinations by degree level, subject area, and university category—then shortlist pathways for 1-on-1 counseling.
             </p>
           </div>
@@ -227,13 +228,19 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                       setSelectedCountry(country);
                       updateFiltersInUrl(country, selectedLevel, query);
                     }}
-                    className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       selectedCountry === country
-                        ? 'bg-sky-700 text-white shadow-2xs'
+                        ? 'bg-[#2835D6] text-white shadow-2xs'
                         : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                     }`}
                   >
-                    {country === 'All' ? 'All 6 Destinations' : country}
+                    {country !== 'All' && (
+                      <CountryFlag
+                        country={country}
+                        className="w-4 h-3 rounded-[2px] shrink-0 ring-1 ring-black/10"
+                      />
+                    )}
+                    <span>{country === 'All' ? 'All 6 Destinations' : country}</span>
                   </button>
                 ))}
               </div>
@@ -249,7 +256,7 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                   <button
                     type="button"
                     onClick={handleBookShortlist}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-lg cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full cursor-pointer"
                   >
                     <span>Book Counseling for {shortlistedIds.length} Shortlisted</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -259,7 +266,7 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="inline-flex items-center gap-1.5 font-semibold text-sky-700 hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[#2835D6] hover:underline cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset Filters</span>
@@ -272,7 +279,7 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
           {/* Results Grid */}
           {filteredCourses.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-4">
-              <h2 className="font-display text-xl font-bold text-slate-900">
+              <h2 className="font-serif-display text-2xl font-bold text-[#0E1E25]">
                 No Matching Course Pathways Found
               </h2>
               <p className="text-sm text-slate-600 max-w-lg mx-auto">
@@ -282,7 +289,7 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+                  className="px-4 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-full cursor-pointer"
                 >
                   Reset All Filters
                 </button>
@@ -296,9 +303,9 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                       source: 'Course Finder Custom Inquiry',
                     })
                   }
-                  className="px-4 py-2.5 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg cursor-pointer"
+                  className="px-5 py-2.5 text-xs font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full cursor-pointer"
                 >
-                  Request Custom Shortlist
+                  Request Custom Shortlist &gt;
                 </button>
               </div>
             </div>
@@ -309,17 +316,27 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                 return (
                   <article
                     key={course.id}
-                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-sky-300 transition-colors"
+                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-[#2835D6]/40 transition-colors"
                   >
                     <div>
-                      <DestinationArtwork slug={course.countrySlug} className="h-32" />
+                      <div className="relative">
+                        <DestinationArtwork slug={course.countrySlug} className="h-32" />
+                        <div className="absolute top-2.5 left-2.5">
+                          <CountryFlagBadge
+                            country={course.countrySlug}
+                            label={course.country}
+                            size="sm"
+                            variant="overlay"
+                          />
+                        </div>
+                      </div>
                       <div className="p-6 space-y-3">
                         <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                          <span className="font-semibold text-sky-700">{course.country}</span>
+                          <span className="font-bold text-[#2835D6]">{course.subjectCategory}</span>
                           <span>{course.degreeLevel} · {course.duration}</span>
                         </div>
 
-                        <h2 className="font-display text-lg font-bold text-slate-900 leading-snug">
+                        <h2 className="font-serif-display text-lg font-bold text-[#0E1E25] leading-snug">
                           {course.title}
                         </h2>
 
@@ -348,9 +365,9 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                       <button
                         type="button"
                         onClick={() => toggleShortlist(course.id)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-full border transition-colors cursor-pointer ${
                           isShortlisted
-                            ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                            ? 'bg-[#D8F48C]/40 border-[#0E1E25]/30 text-[#0E1E25]'
                             : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
                         }`}
                       >
@@ -370,9 +387,9 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                       <button
                         type="button"
                         onClick={() => handleBookForCourse(course)}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full transition-colors whitespace-nowrap cursor-pointer"
                       >
-                        <span>Shortlist &amp; Book Counseling</span>
+                        <span>Shortlist &amp; Book</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -383,21 +400,21 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
           )}
 
           {/* Destination Guides Cross-Link */}
-          <div className="bg-slate-900 text-white rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="bg-white text-[#0E1E25] border border-slate-200 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-2xs">
             <div className="space-y-1">
-              <p className="text-xs font-semibold text-sky-400">TRANSPARENT COURSE MATCHING</p>
-              <h3 className="font-display text-lg sm:text-xl font-bold">
+              <p className="text-xs font-bold text-[#2835D6] tracking-wider">TRANSPARENT COURSE MATCHING</p>
+              <h3 className="font-serif-display text-xl sm:text-2xl font-bold text-[#0E1E25]">
                 Need exact university eligibility and ECTS credit matching?
               </h3>
-              <p className="text-xs sm:text-sm text-slate-300">
+              <p className="text-xs sm:text-sm text-slate-600">
                 Our advisors verify course prerequisites against your transcripts at zero hidden cost.
               </p>
             </div>
             <Link
               to="/#eligibility-assessment"
-              className="px-5 py-3 text-xs font-semibold text-slate-950 bg-sky-400 hover:bg-sky-300 rounded-xl whitespace-nowrap shrink-0"
+              className="px-6 py-3 text-xs font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full whitespace-nowrap shrink-0 transition-colors"
             >
-              Check Your Eligibility
+              Check Your Eligibility &gt;
             </Link>
           </div>
         </div>

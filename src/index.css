@@ -2,25 +2,133 @@
 
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif-display: 'Playfair Display', Georgia, Cambria, serif;
+    --font-sans: 'Plus Jakarta Sans', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
+
+    --gs-lime: #D8F48C;
+    --gs-red: #E31B23;
+    --gs-red-hover: #C8141B;
+    --gs-charcoal: #0E1E25;
+    --gs-sky: #87CEEB;
+    --gs-blue: #2835D6;
+    --gs-cream: #F8F8F6;
   }
 
   body {
     font-family: var(--font-sans);
-    color: #0f172a;
+    color: #0E1E25;
     background-color: #ffffff;
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: var(--font-display);
+  h1, h2, .font-serif-display {
+    font-family: var(--font-serif-display);
+    text-wrap: balance;
+  }
+
+  h3, h4, .font-display {
+    font-family: var(--font-sans);
     text-wrap: balance;
   }
 }
 
+@keyframes gs-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-gs-marquee {
+  display: flex;
+  width: max-content;
+  animation: gs-marquee 38s linear infinite;
+}
+
+.animate-gs-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes gs-compass-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gs-sail-sway {
+  0%, 100% {
+    transform: translateY(0px) skewX(0deg);
+  }
+  50% {
+    transform: translateY(-5px) skewX(-1.5deg);
+  }
+}
+
+@keyframes gs-wave-drift {
+  0%, 100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(-18px);
+  }
+}
+
+@keyframes gs-beacon-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.75);
+    opacity: 0.12;
+  }
+}
+
+.gs-svg-origin-center {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.group:hover .gs-hover-compass-spin {
+  animation: gs-compass-spin 22s linear infinite;
+}
+
+.group:hover .gs-hover-compass-reverse {
+  animation: gs-compass-spin 30s linear infinite reverse;
+}
+
+.group:hover .gs-hover-sail-sway {
+  animation: gs-sail-sway 3.2s ease-in-out infinite;
+}
+
+.group:hover .gs-hover-wave-drift {
+  animation: gs-wave-drift 3.6s ease-in-out infinite;
+}
+
+.group:hover .gs-hover-wave-drift-slow {
+  animation: gs-wave-drift 5s ease-in-out infinite reverse;
+}
+
+.group:hover .gs-hover-beacon {
+  animation: gs-beacon-pulse 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-gs-marquee,
+  .group:hover .gs-hover-compass-spin,
+  .group:hover .gs-hover-compass-reverse,
+  .group:hover .gs-hover-sail-sway,
+  .group:hover .gs-hover-wave-drift,
+  .group:hover .gs-hover-wave-drift-slow,
+  .group:hover .gs-hover-beacon {
+    animation: none;
+  }
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Search, RotateCcw, Check } from 'lucide-react';
 import { SCHOLARSHIP_CATEGORIES } from '../data/siteContent';
+import { CountryFlagBadge } from '../components/CountryFlagBadge';
 import { InlineCounselingForm } from '../components/InlineCounselingForm';
 import { PageSEO } from '../components/PageSEO';
 
@@ -49,25 +50,25 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
       />
 
       {/* Hero */}
-      <section className="bg-slate-950 text-white py-14 lg:py-20 border-b border-slate-800">
+      <section className="bg-white text-[#0E1E25] py-14 lg:py-20 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
-            <p className="text-xs font-semibold text-sky-400 tracking-wider">
+            <p className="text-xs font-bold text-[#2835D6] tracking-wider">
               GRADSAIL GLOBAL SCHOLARSHIP DESK
             </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">
+            <h1 className="font-serif-display text-3xl sm:text-5xl font-bold tracking-tight text-[#0E1E25]">
               Make Your Global Education More Affordable
             </h1>
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
               Get guidance on securing merit-based, need-based, and institutional tuition fee waivers across our six global study destinations.
             </p>
             <div className="pt-2">
               <button
                 type="button"
                 onClick={() => onOpenCounseling(undefined, 'Scholarship Desk Hero CTA')}
-                className="px-6 py-3.5 text-sm font-semibold text-slate-950 bg-sky-400 hover:bg-sky-300 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                className="px-6 py-3.5 text-sm font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full transition-colors whitespace-nowrap cursor-pointer"
               >
-                Book a Scholarship Assessment Session
+                Book a Scholarship Assessment &gt;
               </button>
             </div>
           </div>
@@ -75,14 +76,14 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
       </section>
 
       {/* Informational Transparency Banner */}
-      <div className="bg-sky-50 border-b border-sky-200/80 py-3.5 px-4">
-        <div className="max-w-7xl mx-auto text-xs text-slate-700">
+      <div className="bg-[#D8F48C]/30 border-b border-[#0E1E25]/15 py-3.5 px-4">
+        <div className="max-w-7xl mx-auto text-xs text-[#0E1E25]">
           <strong>Transparency Note:</strong> Scholarship categories below represent verified institutional and public funding structures. Specific award values, deadlines, and eligibility rules are determined annually by individual universities and ministries; our counselors verify active scholarship tracks against your transcripts during shortlisting.
         </div>
       </div>
 
       {/* Filters & Cards */}
-      <section className="py-16 lg:py-20 bg-slate-50 border-b border-slate-200">
+      <section className="py-16 lg:py-20 bg-[#F8F8F6] border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -98,7 +99,7 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="e.g., Merit, STEM, Germany..."
-                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:border-sky-600"
+                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:border-[#2835D6]"
                   />
                 </div>
               </div>
@@ -111,7 +112,7 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
                   id="sch-cat"
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-600"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-[#2835D6]"
                 >
                   <option value="All">All Categories</option>
                   <option value="Merit-Based">Merit-Based</option>
@@ -129,7 +130,7 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
                   id="sch-country"
                   value={selectedCountry}
                   onChange={(e) => setSelectedCountry(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-600"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-[#2835D6]"
                 >
                   <option value="All">All Destinations</option>
                   <option value="United Kingdom">United Kingdom</option>
@@ -149,7 +150,7 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
                   id="sch-degree"
                   value={selectedDegree}
                   onChange={(e) => setSelectedDegree(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-600"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-[#2835D6]"
                 >
                   <option value="All">All Degree Levels</option>
                   <option value="Bachelor's">Bachelor&apos;s</option>
@@ -166,7 +167,7 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 font-semibold text-sky-700 hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#2835D6] hover:underline cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset All Filters</span>
@@ -177,7 +178,7 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
 
           {filtered.length === 0 ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-              <h3 className="font-display text-lg font-bold text-slate-900">
+              <h3 className="font-serif-display text-xl font-bold text-[#0E1E25]">
                 No Matching Scholarship Categories
               </h3>
               <p className="text-sm text-slate-600 max-w-md mx-auto">
@@ -186,7 +187,7 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-4 py-2 text-xs font-semibold text-white bg-sky-700 rounded-lg cursor-pointer"
+                className="px-5 py-2.5 text-xs font-bold text-white bg-[#2835D6] hover:bg-[#1E28B5] rounded-full cursor-pointer"
               >
                 Reset Filters
               </button>
@@ -200,14 +201,19 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
                 >
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <span className="font-semibold text-sky-700">{sch.country}</span>
+                      <CountryFlagBadge
+                        country={sch.country}
+                        label={sch.country}
+                        size="sm"
+                        variant="light"
+                      />
                       <span aria-hidden="true">·</span>
-                      <span>{sch.fundingCategory}</span>
+                      <span className="font-semibold text-[#2835D6]">{sch.fundingCategory}</span>
                       <span aria-hidden="true">·</span>
                       <span>{sch.degreeLevel}</span>
                     </div>
 
-                    <h2 className="font-display text-xl font-bold text-slate-900">
+                    <h2 className="font-serif-display text-xl font-bold text-[#0E1E25]">
                       {sch.title}
                     </h2>
 
@@ -222,14 +228,14 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
                       <ul className="space-y-1.5 text-xs text-slate-600">
                         {sch.indicativeEligibility.map((el, i) => (
                           <li key={i} className="flex items-start gap-2">
-                            <Check className="w-3.5 h-3.5 text-sky-700 shrink-0 mt-0.5" />
+                            <Check className="w-3.5 h-3.5 text-[#2835D6] shrink-0 mt-0.5" />
                             <span>{el}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
 
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600">
+                    <div className="p-3.5 rounded-xl bg-[#F8F8F6] border border-slate-200/80 text-xs text-slate-600">
                       <strong className="text-slate-800">Application Window:</strong> {sch.applicationWindowNote}
                     </div>
                   </div>
@@ -248,9 +254,9 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
                           `Scholarship Card: ${sch.title}`
                         )
                       }
-                      className="px-4 py-2 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="px-4 py-2 text-xs font-bold text-white bg-[#2835D6] hover:bg-[#1E28B5] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      Assess Eligibility with Advisor
+                      Assess Eligibility &gt;
                     </button>
                   </div>
                 </article>

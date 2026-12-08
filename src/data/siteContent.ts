@@ -112,7 +112,7 @@ export const SITE_CONFIG = {
   brandName: 'GRADSAIL GLOBAL',
   tagline: 'Sail Towards Your Global Degree',
   brandPromise: 'Your Bridge to Top Global Universities',
-  logoUrl: '/assets/aistudio/image_aa7af899.png',
+  logoUrl: '/assets/aistudio/gradsail_logo_mark.png',
   blueprintPdfUrl: '/assets/aistudio/Gradsail_Global_Website_Blueprint_99eb36de.pdf',
   lastContentReviewDate: 'October 2026',
   // Configurable placeholders for business contact details (kept transparent & uninvented per content accuracy rules)
@@ -1922,3 +1922,386 @@ export const WHY_CHOOSE_ITEMS = [
       'Dedicated student accommodation booking assistance, student airfare guidance, and cultural arrival briefings.',
   },
 ];
+
+export interface CoursePathwayItem {
+  id: string;
+  title: string;
+  country: 'United Kingdom' | 'Australia' | 'Germany' | 'Dubai (UAE)' | 'France' | 'South Korea';
+  countrySlug: string;
+  degreeLevel: 'Undergraduate' | 'Postgraduate' | 'Doctoral / PhD' | 'Diploma / Foundation';
+  subjectCategory: string;
+  duration: string;
+  universityContext: string;
+  languageRequirement: string;
+  intakeOptions: string;
+  description: string;
+}
+
+export const COURSE_PATHWAYS: CoursePathwayItem[] = [
+  {
+    id: 'uk-msc-data-science',
+    title: 'MSc Data Science & Artificial Intelligence',
+    country: 'United Kingdom',
+    countrySlug: 'united-kingdom',
+    degreeLevel: 'Postgraduate',
+    subjectCategory: 'Data Science & AI',
+    duration: '1 Year Full-Time',
+    universityContext: 'Russell Group & Modern UK Universities',
+    languageRequirement: 'IELTS Academic / UKVI',
+    intakeOptions: 'September / January',
+    description:
+      'Accelerated one-year UK Master’s pathway covering applied machine learning, big data engineering, and industry capstone dissertations.',
+  },
+  {
+    id: 'uk-bsc-business-management',
+    title: 'BSc (Hons) Business Management & Finance',
+    country: 'United Kingdom',
+    countrySlug: 'united-kingdom',
+    degreeLevel: 'Undergraduate',
+    subjectCategory: 'Business & Management',
+    duration: '3 Years Full-Time',
+    universityContext: 'UK Red Brick & Chartered Business Schools',
+    languageRequirement: 'IELTS Academic / PTE Academic',
+    intakeOptions: 'September / January',
+    description:
+      'Honours undergraduate degree with optional industrial placement year covering corporate strategy, economics, and international finance.',
+  },
+  {
+    id: 'uk-llm-international-law',
+    title: 'LLM International Commercial & Corporate Law',
+    country: 'United Kingdom',
+    countrySlug: 'united-kingdom',
+    degreeLevel: 'Postgraduate',
+    subjectCategory: 'Law',
+    duration: '1 Year Full-Time',
+    universityContext: 'UK Russell Group Law Faculties',
+    languageRequirement: 'IELTS Academic',
+    intakeOptions: 'September',
+    description:
+      'Specialized postgraduate legal track focused on cross-border arbitration, corporate governance, and global regulatory frameworks.',
+  },
+  {
+    id: 'au-mit-cybersecurity',
+    title: 'Master of Information Technology & Cybersecurity',
+    country: 'Australia',
+    countrySlug: 'australia',
+    degreeLevel: 'Postgraduate',
+    subjectCategory: 'IT & Technology',
+    duration: '2 Years Full-Time',
+    universityContext: 'Australian Group of Eight & ATN Universities',
+    languageRequirement: 'IELTS Academic / PTE Academic',
+    intakeOptions: 'February / July',
+    description:
+      'Two-year Australian postgraduate IT pathway aligned with ACS frameworks, cloud architecture, and enterprise security.',
+  },
+  {
+    id: 'au-bachelor-nursing-health',
+    title: 'Bachelor of Nursing & Healthcare Sciences',
+    country: 'Australia',
+    countrySlug: 'australia',
+    degreeLevel: 'Undergraduate',
+    subjectCategory: 'Healthcare',
+    duration: '3 Years Full-Time',
+    universityContext: 'Accredited Australian Health Faculties',
+    languageRequirement: 'IELTS Academic / OET / PTE Academic',
+    intakeOptions: 'February',
+    description:
+      'Structured clinical and classroom undergraduate training preparing graduates for healthcare ecosystems across Australia.',
+  },
+  {
+    id: 'au-diploma-hospitality-business',
+    title: 'Diploma & Pathway in Hospitality & Tourism Management',
+    country: 'Australia',
+    countrySlug: 'australia',
+    degreeLevel: 'Diploma / Foundation',
+    subjectCategory: 'Hospitality',
+    duration: '1 – 2 Years',
+    universityContext: 'Australian Hospitality & Vocational Institutes',
+    languageRequirement: 'IELTS Academic / PTE Academic',
+    intakeOptions: 'February / July / October',
+    description:
+      'Practical hospitality operations and service management track with credit articulation into Australian Bachelor’s degrees.',
+  },
+  {
+    id: 'de-msc-mechanical-engineering',
+    title: 'M.Sc. Mechanical & Automotive Engineering',
+    country: 'Germany',
+    countrySlug: 'germany',
+    degreeLevel: 'Postgraduate',
+    subjectCategory: 'Mechanical Engineering',
+    duration: '2 Years (4 Semesters)',
+    universityContext: 'German TU9 Public Universities & Hochschulen',
+    languageRequirement: 'IELTS / TestDaF or German A2–B2',
+    intakeOptions: 'Winter (Oct) / Summer (Apr)',
+    description:
+      'Tuition-free or low-fee German public university pathway combining thermodynamic research, CAD/CAM labs, and industry thesis options.',
+  },
+  {
+    id: 'de-beng-mechatronics-stem',
+    title: 'B.Eng. Electrical, Robotics & Mechatronics',
+    country: 'Germany',
+    countrySlug: 'germany',
+    degreeLevel: 'Undergraduate',
+    subjectCategory: 'STEM',
+    duration: '3 – 3.5 Years',
+    universityContext: 'German Universities of Applied Sciences (FH)',
+    languageRequirement: 'German B1–C1 / English Track + APS Prep',
+    intakeOptions: 'Winter (Oct) / Summer (Apr)',
+    description:
+      'Practice-oriented German engineering degree with mandatory industry internship semester and German Language Coaching Hub support.',
+  },
+  {
+    id: 'de-phd-computational-engineering',
+    title: 'Structured Doctoral / PhD in Computational Engineering',
+    country: 'Germany',
+    countrySlug: 'germany',
+    degreeLevel: 'Doctoral / PhD',
+    subjectCategory: 'Engineering',
+    duration: '3 – 4 Years',
+    universityContext: 'German Research Universities & Graduate Schools',
+    languageRequirement: 'English C1 / Optional German A1–B1',
+    intakeOptions: 'Rolling / Semester-Based',
+    description:
+      'Supervisor-guided research doctorate with access to public research laboratories, DAAD funding avenues, and technical colloquia.',
+  },
+  {
+    id: 'uae-mba-global-business',
+    title: 'MBA in Global Business, FinTech & Supply Chain',
+    country: 'Dubai (UAE)',
+    countrySlug: 'dubai-uae',
+    degreeLevel: 'Postgraduate',
+    subjectCategory: 'Business & Management',
+    duration: '1 – 1.5 Years',
+    universityContext: 'Dubai International Academic City & UK/AU Branch Campuses',
+    languageRequirement: 'IELTS Academic / PTE Academic',
+    intakeOptions: 'September / January / May',
+    description:
+      'Executive-oriented MBA delivered across accredited international branch campuses in Dubai with MENA corporate exposure.',
+  },
+  {
+    id: 'uae-bsc-computer-engineering',
+    title: 'BSc Computer Science & Smart Systems Engineering',
+    country: 'Dubai (UAE)',
+    countrySlug: 'dubai-uae',
+    degreeLevel: 'Undergraduate',
+    subjectCategory: 'IT & Technology',
+    duration: '3 – 4 Years',
+    universityContext: 'KHDA-Licensed International Universities in Dubai',
+    languageRequirement: 'IELTS Academic / PTE Academic',
+    intakeOptions: 'September / January',
+    description:
+      'Degree program offering credit transfer mobility to parent campuses in the UK or Australia alongside UAE technology internships.',
+  },
+  {
+    id: 'fr-msc-luxury-brand-management',
+    title: 'MSc in Luxury Brand & Fashion Management',
+    country: 'France',
+    countrySlug: 'france',
+    degreeLevel: 'Postgraduate',
+    subjectCategory: 'Luxury Management',
+    duration: '1.5 – 2 Years',
+    universityContext: 'French Grandes Écoles & Paris Business Schools',
+    languageRequirement: 'IELTS Academic (English-taught track)',
+    intakeOptions: 'September / January',
+    description:
+      'Grandes Écoles postgraduate degree anchored in Paris and Lyon featuring retail strategy, brand heritage, and company internships.',
+  },
+  {
+    id: 'fr-bachelor-fashion-design-arts',
+    title: 'Bachelor in Fashion Design, Creative Direction & Arts',
+    country: 'France',
+    countrySlug: 'france',
+    degreeLevel: 'Undergraduate',
+    subjectCategory: 'Fashion & Arts',
+    duration: '3 Years Full-Time',
+    universityContext: 'French Design Academies & Campus France Institutions',
+    languageRequirement: 'IELTS / DELF B1–B2 (Track-dependent)',
+    intakeOptions: 'September',
+    description:
+      'Studio-based undergraduate pathway covering textile innovation, portfolio critique, and European fashion industry placement.',
+  },
+  {
+    id: 'fr-msc-aerospace-engineering',
+    title: 'Master of Engineering in Aerospace & Sustainable Energy',
+    country: 'France',
+    countrySlug: 'france',
+    degreeLevel: 'Postgraduate',
+    subjectCategory: 'Engineering',
+    duration: '2 Years Full-Time',
+    universityContext: 'French Public Engineering Schools & Instituts Polytechniques',
+    languageRequirement: 'IELTS Academic',
+    intakeOptions: 'September',
+    description:
+      'Specialized English-taught engineering Master’s supported by Campus France procedures and French laboratory research.',
+  },
+  {
+    id: 'kr-ms-semiconductor-ai',
+    title: 'MS in AI, Robotics & Semiconductor Engineering',
+    country: 'South Korea',
+    countrySlug: 'south-korea',
+    degreeLevel: 'Postgraduate',
+    subjectCategory: 'STEM',
+    duration: '2 Years Full-Time',
+    universityContext: 'SKY Universities, KAIST & POSTECH Research Hubs',
+    languageRequirement: 'IELTS / TOEFL (Optional TOPIK)',
+    intakeOptions: 'March / September',
+    description:
+      'Research-intensive STEM Master’s in Seoul and Daejeon aligned with GKS scholarship eligibility and R&D lab assistantships.',
+  },
+  {
+    id: 'kr-ba-korean-studies-media',
+    title: 'BA in Global Korean Studies, Media & Digital Arts',
+    country: 'South Korea',
+    countrySlug: 'south-korea',
+    degreeLevel: 'Undergraduate',
+    subjectCategory: 'Korean Studies & Arts',
+    duration: '4 Years Full-Time',
+    universityContext: 'Leading Korean Comprehensive Universities in Seoul & Busan',
+    languageRequirement: 'IELTS / TOPIK Level 3+',
+    intakeOptions: 'March / September',
+    description:
+      'Interdisciplinary undergraduate track blending Korean language immersion, digital media production, and East Asian international business.',
+  },
+];
+
+export const STUDENT_ESSENTIALS = [
+  {
+    id: 'forex-blocked',
+    title: 'Forex & Blocked Accounts',
+    description:
+      'Procedural support for German Blocked Accounts (Sperrkonto), international tuition wire transfers, student forex cards, and loan documentation.',
+    serviceSlug: 'forex-blocked-account-assistance',
+    ctaLabel: 'Explore Forex Support',
+  },
+  {
+    id: 'apostille-attestation',
+    title: 'Apostille & Attestation',
+    description:
+      'End-to-end coordination for MEA Apostille, HRD/state education department verification, and embassy document legalization.',
+    serviceSlug: 'apostille-legal-attestation',
+    ctaLabel: 'Check Document Rules',
+  },
+  {
+    id: 'language-coaching',
+    title: 'Language Coaching Hub',
+    description:
+      'Focused preparation batches for IELTS Academic, PTE Academic, and structured CEFR German A1, A2, B1, and B2 modules.',
+    serviceSlug: 'language-coaching-hub',
+    ctaLabel: 'View Test & German Prep',
+  },
+  {
+    id: 'housing-departure',
+    title: 'Pre-Departure & Housing',
+    description:
+      'Shortlisting verified student housing options near campus, airfare guidance, forex card activation, and cultural arrival briefings.',
+    serviceSlug: 'pre-departure-accommodation',
+    ctaLabel: 'Plan Your Arrival',
+  },
+];
+
+export interface CounselingSessionEvent {
+  id: string;
+  title: string;
+  month: 'May' | 'June' | 'July';
+  eventType: 'Live Webinar' | 'Document Clinic' | 'One-on-One Desk';
+  destinationFocus: 'Germany' | 'United Kingdom' | 'Australia' | 'Multi-Country';
+  format: 'ONLINE' | 'IN-PERSON';
+  dateLabel: string;
+  timeLabel: string;
+  summary: string;
+  targetCountry: string;
+}
+
+export const COUNSELING_SESSIONS: CounselingSessionEvent[] = [
+  {
+    id: 'evt-germany-aps-blocked',
+    title: 'Germany Winter Intake Workshop: Public Universities, APS & Blocked Account',
+    month: 'May',
+    eventType: 'Document Clinic',
+    destinationFocus: 'Germany',
+    format: 'ONLINE',
+    dateLabel: 'Saturday · Upcoming May Session',
+    timeLabel: '11:00 AM IST (60 Mins Live Q&A)',
+    summary:
+      'Step-by-step walkthrough of Uni-Assist applications, APS certificate sequencing, German A1–B2 timelines, and opening your Sperrkonto safely.',
+    targetCountry: 'Germany',
+  },
+  {
+    id: 'evt-uk-aus-scholarships',
+    title: 'UK & Australia Priority Admissions: Course Shortlisting & Fee Waivers',
+    month: 'June',
+    eventType: 'Live Webinar',
+    destinationFocus: 'United Kingdom',
+    format: 'ONLINE',
+    dateLabel: 'Wednesday · Upcoming June Session',
+    timeLabel: '5:30 PM IST (Interactive Briefing)',
+    summary:
+      'Compare 1-year UK Russell Group Master’s tracks and Australian Go8 IT/Nursing degrees alongside merit-based scholarship checklists.',
+    targetCountry: 'United Kingdom',
+  },
+  {
+    id: 'evt-france-korea-uae-desk',
+    title: 'France, South Korea & Dubai Advisory Desk: Campus France, GKS & Branch Campuses',
+    month: 'July',
+    eventType: 'One-on-One Desk',
+    destinationFocus: 'Multi-Country',
+    format: 'IN-PERSON',
+    dateLabel: 'Friday · Scheduled Advisory Slot',
+    timeLabel: '10:30 AM – 6:00 PM (Pre-Booked Slots)',
+    summary:
+      'Book an individual transcript and budget review covering Luxury Management in France, STEM research in South Korea, and KHDA campuses in Dubai.',
+    targetCountry: 'France',
+  },
+];
+
+export const UNIVERSITY_CATEGORY_MARQUEE = [
+  { label: 'UK Russell Group & Red Brick Universities', region: 'United Kingdom' },
+  { label: 'Australian Group of Eight (Go8) Institutions', region: 'Australia' },
+  { label: 'German TU9 Technical Universities & Hochschulen', region: 'Germany' },
+  { label: 'Dubai International Academic City Branch Campuses', region: 'Dubai (UAE)' },
+  { label: 'French Grandes Écoles & Instituts Polytechniques', region: 'France' },
+  { label: 'Korean SKY, KAIST & POSTECH Research Hubs', region: 'South Korea' },
+];
+
+export const ADVISORY_UPDATES = [
+  {
+    id: 'upd-aps-germany',
+    tag: 'GERMANY ADMISSIONS BRIEF',
+    title: 'Sequencing German A1–B2 Modules Alongside Your University Shortlist',
+    excerpt:
+      'Planning CEFR German levels early unlocks broader public Hochschule options and smoother day-to-day settlement across German university towns.',
+    link: '/services/language-coaching-hub',
+    ctaLabel: 'Explore Language Hub',
+  },
+  {
+    id: 'upd-uk-aus-visa',
+    tag: 'VISA & FINANCIAL READINESS',
+    title: 'Preparing Clear Financial Evidence for UK CAS & Australian Genuine Student Statements',
+    excerpt:
+      'Use our transparent documentation checklist to align education loans, bank maturity timelines, and apostilled academic records.',
+    link: '/resources?guide=visa-interview-readiness-checklist',
+    ctaLabel: 'Read Visa Checklist',
+  },
+  {
+    id: 'upd-france-korea-uae',
+    tag: 'EMERGING STUDY HUBS',
+    title: 'Comparing Dubai Branch Campuses, French Grandes Écoles & South Korea STEM Tracks',
+    excerpt:
+      'Discover how tuition structures, Campus France workflows, and GKS scholarship windows compare across high-growth international hubs.',
+    link: '/course-finder',
+    ctaLabel: 'Open Course Finder',
+  },
+];
+
+export const COUNTRY_DIAL_CODES = [
+  { code: '+91', label: 'India (+91)' },
+  { code: '+971', label: 'UAE (+971)' },
+  { code: '+44', label: 'UK (+44)' },
+  { code: '+61', label: 'Australia (+61)' },
+  { code: '+49', label: 'Germany (+49)' },
+  { code: '+33', label: 'France (+33)' },
+  { code: '+82', label: 'South Korea (+82)' },
+  { code: '+1', label: 'US / Canada (+1)' },
+  { code: '+65', label: 'Singapore (+65)' },
+];
+

@@ -76,42 +76,42 @@ export const ContactPage: React.FC = () => {
         description="Have questions about studying in the UK, Australia, Germany, Dubai, France, or South Korea? Send an inquiry to Gradsail Global."
       />
 
-      <section className="bg-slate-950 text-white py-14 lg:py-20 border-b border-slate-800">
+      <section className="bg-white text-[#0E1E25] py-14 lg:py-20 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
-            <p className="text-xs font-semibold text-sky-400 tracking-wider">
-              CONTACT & ADVISORY SUPPORT
+            <p className="text-xs font-bold text-[#2835D6] tracking-wider">
+              CONTACT &amp; ADVISORY SUPPORT
             </p>
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">
+            <h1 className="font-serif-display text-3xl sm:text-5xl font-bold tracking-tight text-[#0E1E25]">
               Get in Touch with Gradsail Global
             </h1>
-            <p className="text-base sm:text-lg text-slate-300">
+            <p className="text-base sm:text-lg text-slate-600">
               Send us your questions regarding university admissions, visa documentation, blocked accounts, apostille attestation, or language coaching.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="py-16 lg:py-24 bg-slate-50">
+      <section className="py-16 lg:py-24 bg-[#F8F8F6]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Left Column: Configurable Contact Details & Advisory Desk Info */}
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
               <div>
-                <p className="text-xs font-semibold text-sky-700">COUNSELING DESK CONFIGURATION</p>
-                <h2 className="font-display text-xl font-bold text-slate-900 mt-1">
+                <p className="text-xs font-bold text-[#2835D6]">COUNSELING DESK CONFIGURATION</p>
+                <h2 className="font-serif-display text-xl font-bold text-[#0E1E25] mt-1">
                   Direct Advisory Channels
                 </h2>
               </div>
 
               <div className="space-y-4 text-sm">
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="p-4 rounded-xl bg-[#F8F8F6] border border-slate-200/80">
                   <p className="text-xs font-semibold text-slate-800">Counseling Schedule</p>
                   <p className="text-xs text-slate-600 mt-1">{SITE_CONFIG.contact.counselingHours}</p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                  <p className="text-xs font-semibold text-slate-800">Official Email & Phone Configuration</p>
+                <div className="p-4 rounded-xl bg-[#F8F8F6] border border-slate-200/80">
+                  <p className="text-xs font-semibold text-slate-800">Official Email &amp; Phone Configuration</p>
                   <p className="text-xs text-slate-600 mt-1">
                     {SITE_CONFIG.contact.emailPlaceholder}
                   </p>
@@ -120,7 +120,7 @@ export const ContactPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="p-4 rounded-xl bg-[#F8F8F6] border border-slate-200/80">
                   <p className="text-xs font-semibold text-slate-800">Office Location</p>
                   <p className="text-xs text-slate-600 mt-1">
                     {SITE_CONFIG.contact.officePlaceholder}
@@ -137,7 +137,7 @@ export const ContactPage: React.FC = () => {
           {/* Right Column: Interactive Contact Form */}
           <div className="lg:col-span-7">
             <div className="bg-white rounded-2xl border border-slate-200 p-6 md:p-8">
-              <h2 className="font-display text-2xl font-bold text-slate-900 mb-2">
+              <h2 className="font-serif-display text-2xl font-bold text-[#0E1E25] mb-2">
                 Send an Inquiry
               </h2>
               <p className="text-sm text-slate-600 mb-6">
@@ -149,7 +149,7 @@ export const ContactPage: React.FC = () => {
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
-                      <h3 className="font-display font-bold text-slate-900">
+                      <h3 className="font-serif-display font-bold text-[#0E1E25]">
                         Inquiry Received ({confirmation.referenceId})
                       </h3>
                       <p className="text-sm text-slate-700 mt-1">
@@ -163,7 +163,7 @@ export const ContactPage: React.FC = () => {
                       setConfirmation(null);
                       setMessage('');
                     }}
-                    className="text-xs font-semibold text-sky-700 underline cursor-pointer"
+                    className="text-xs font-semibold text-[#2835D6] underline cursor-pointer"
                   >
                     Send another message
                   </button>
@@ -183,7 +183,7 @@ export const ContactPage: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-slate-800 mb-1.5">
-                        Full Name <span className="text-rose-600">*</span>
+                        Full Name <span className="text-[#E31B23]">*</span>
                       </label>
                       <input
                         type="text"
@@ -191,12 +191,12 @@ export const ContactPage: React.FC = () => {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Your full name"
-                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-sky-600"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-[#2835D6]"
                       />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold text-slate-800 mb-1.5">
-                        Email Address <span className="text-rose-600">*</span>
+                        Email Address <span className="text-[#E31B23]">*</span>
                       </label>
                       <input
                         type="email"
@@ -204,7 +204,7 @@ export const ContactPage: React.FC = () => {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-sky-600"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-[#2835D6]"
                       />
                     </div>
                   </div>
@@ -212,7 +212,7 @@ export const ContactPage: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-slate-800 mb-1.5">
-                        Phone Number <span className="text-rose-600">*</span>
+                        Phone Number <span className="text-[#E31B23]">*</span>
                       </label>
                       <input
                         type="tel"
@@ -220,7 +220,7 @@ export const ContactPage: React.FC = () => {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 98765 43210"
-                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-sky-600"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-[#2835D6]"
                       />
                     </div>
                     <div>
@@ -230,14 +230,14 @@ export const ContactPage: React.FC = () => {
                       <select
                         value={inquiryTopic}
                         onChange={(e) => setInquiryTopic(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-600"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-[#2835D6]"
                       >
-                        <option value="Admissions & University Shortlisting">Admissions & Shortlisting</option>
-                        <option value="Visa Guidance & Mock Interview">Visa Guidance & Preparation</option>
-                        <option value="Forex & German Blocked Account">Forex & Blocked Account</option>
-                        <option value="Apostille & Legal Attestation">Apostille & Attestation</option>
+                        <option value="Admissions & University Shortlisting">Admissions &amp; Shortlisting</option>
+                        <option value="Visa Guidance & Mock Interview">Visa Guidance &amp; Preparation</option>
+                        <option value="Forex & German Blocked Account">Forex &amp; Blocked Account</option>
+                        <option value="Apostille & Legal Attestation">Apostille &amp; Attestation</option>
                         <option value="Language Hub (IELTS/PTE/German)">Language Coaching Hub</option>
-                        <option value="Pre-Departure & Accommodation">Pre-Departure & Housing</option>
+                        <option value="Pre-Departure & Accommodation">Pre-Departure &amp; Housing</option>
                       </select>
                     </div>
                     <div>
@@ -247,7 +247,7 @@ export const ContactPage: React.FC = () => {
                       <select
                         value={targetCountry}
                         onChange={(e) => setTargetCountry(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-600"
+                        className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-[#2835D6]"
                       >
                         <option value="">Select Country</option>
                         {SITE_CONFIG.countriesList.map((c) => (
@@ -261,7 +261,7 @@ export const ContactPage: React.FC = () => {
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-800 mb-1.5">
-                      Your Message <span className="text-rose-600">*</span>
+                      Your Message <span className="text-[#E31B23]">*</span>
                     </label>
                     <textarea
                       rows={4}
@@ -269,7 +269,7 @@ export const ContactPage: React.FC = () => {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Tell us about your academic background, target intake, and questions..."
-                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-sky-600"
+                      className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 outline-none focus:border-[#2835D6]"
                     />
                   </div>
 
@@ -279,11 +279,11 @@ export const ContactPage: React.FC = () => {
                         type="checkbox"
                         checked={privacyConsent}
                         onChange={(e) => setPrivacyConsent(e.target.checked)}
-                        className="mt-0.5 w-4 h-4 rounded border-slate-300 text-sky-700"
+                        className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#2835D6]"
                       />
                       <span>
                         I consent to Gradsail Global processing my inquiry in accordance with the{' '}
-                        <Link to="/privacy-policy" className="text-sky-700 underline">
+                        <Link to="/privacy-policy" className="text-[#2835D6] underline">
                           Privacy Policy
                         </Link>
                         .
@@ -293,9 +293,9 @@ export const ContactPage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="px-6 py-3 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg whitespace-nowrap cursor-pointer"
+                      className="px-6 py-3 text-sm font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] disabled:opacity-60 rounded-full whitespace-nowrap cursor-pointer transition-colors"
                     >
-                      {submitting ? 'Sending...' : 'Submit Inquiry'}
+                      {submitting ? 'Sending...' : 'Submit Inquiry >'}
                     </button>
                   </div>
                 </form>

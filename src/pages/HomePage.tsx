@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight,
-  BookOpen,
+  ChevronRight,
+  ChevronLeft,
+  Search,
+  Calendar,
+  MapPin,
   Download,
-  CalendarCheck,
-  Compass,
-  Globe,
-  ShieldCheck,
-  BadgeCheck,
-  UserCheck,
-  GraduationCap,
-  Award,
+  BookOpen,
+  Star,
+  Check,
   RotateCcw,
 } from 'lucide-react';
 import {
@@ -21,19 +19,76 @@ import {
   RESOURCES,
   WHY_CHOOSE_ITEMS,
   SERVICES,
+  STUDENT_ESSENTIALS,
+  COUNSELING_SESSIONS,
+  UNIVERSITY_CATEGORY_MARQUEE,
+  ADVISORY_UPDATES,
+  SITE_CONFIG,
 } from '../data/siteContent';
 import {
   HeroCampusIllustration,
   CounselingSessionIllustration,
   DestinationArtwork,
+  GraduationCapVectorIcon,
+  UniversityBuildingVectorIcon,
+  StudentEssentialVectorIcon,
+  ResourceGuideVectorBadge,
 } from '../components/VisualArtwork';
-import { CountryIcon, ServiceIcon, JourneyStepIcon } from '../components/StrokedIcons';
 import { EligibilityForm } from '../components/EligibilityForm';
+import { CountryFlag, CountryFlagBadge, CountryFlagCover } from '../components/CountryFlagBadge';
 import { PageSEO } from '../components/PageSEO';
+import type { CounselingOpenOptions } from '../App';
 
 interface HomePageProps {
-  onOpenCounseling: (defaultCountry?: string, source?: string) => void;
+  onOpenCounseling: (arg1?: string | CounselingOpenOptions, arg2?: string) => void;
 }
+
+const REGION_TABS = [
+  { id: 'all', label: 'All 6 Destinations' },
+  { id: 'Europe', label: 'Europe (UK, Germany, France)' },
+  { id: 'Asia-Pacific', label: 'Asia-Pacific (Australia, South Korea)' },
+  { id: 'Middle East', label: 'Middle East (Dubai / UAE)' },
+] as const;
+
+const DESTINATION_REGION_MAP: Record<string, string> = {
+  'united-kingdom': 'Europe',
+  germany: 'Europe',
+  france: 'Europe',
+  australia: 'Asia-Pacific',
+  'south-korea': 'Asia-Pacific',
+  'dubai-uae': 'Middle East',
+};
+
+const ADVISORY_PILLARS = [
+  {
+    badge: 'TRANSPARENT ADMISSIONS',
+    title: 'Profile-First University Shortlisting Across 6 Global Study Hubs',
+    description:
+      'Every shortlist is mapped carefully to your academic grades, course prerequisites, and realistic tuition budget—never pushed toward generic options or hidden partner quotas.',
+    highlight: 'UK · Australia · Germany · Dubai (UAE) · France · South Korea',
+  },
+  {
+    badge: 'EDITORIAL SOP & ESSAY SUPPORT',
+    title: 'Authentic Statement of Purpose & Letter of Motivation Workshops',
+    description:
+      'Our advisors brainstorm academic narratives with you and provide iterative editorial feedback so your SOP, CV, and scholarship essays reflect your genuine career goals.',
+    highlight: 'Tailored to Russell Group, TU9, Grandes Écoles & Go8 standards',
+  },
+  {
+    badge: 'DOCUMENTATION & VISA PREP',
+    title: 'Embassy-Aligned File Audits, Financial Checks & Mock Interviews',
+    description:
+      'From APS, Campus France, and MEA Apostille sequencing to German Blocked Accounts and one-on-one visa mock interviews, we help you prepare complete, accurate files.',
+    highlight: 'Honest visa readiness guidance with full procedural clarity',
+  },
+  {
+    badge: 'LANGUAGE & ARRIVAL CARE',
+    title: 'IELTS, PTE & German A1–B2 Coaching Plus Verified Housing Support',
+    description:
+      'Prepare your test scores inside our Language Coaching Hub and transition smoothly abroad with accommodation comparisons, forex cards, and pre-departure orientation.',
+    highlight: 'End-to-end support from first consultation to campus arrival',
+  },
+];
 
 const SCHOLARSHIP_COUNTRIES = [
   'All',
@@ -46,18 +101,54 @@ const SCHOLARSHIP_COUNTRIES = [
 ] as const;
 
 export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
-  const [activeDestinationSlug, setActiveDestinationSlug] = useState<string>('all');
+  const navigate = useNavigate();
+
+  // Hero Course Finder bar state
+  const [heroQuery, setHeroQuery] = useState('');
+  const [heroLevel, setHeroLevel] = useState('All');
+  const [heroCountry, setHeroCountry] = useState('All');
+
+  // Events / Webinars filter state
+  const [eventMonth, setEventMonth] = useState('All');
+  const [eventType, setEventType] = useState('All');
+  const [eventDest, setEventDest] = useState('All');
+
+  // Region destination tabs
+  const [activeRegionTab, setActiveRegionTab] = useState<string>('all');
+
+  // Advisory experience slider
+  const [pillarIndex, setPillarIndex] = useState(0);
+
+  // Scholarship filter state
   const [scholarshipCategory, setScholarshipCategory] = useState<string>('All');
   const [scholarshipCountry, setScholarshipCountry] = useState<string>('All');
   const [scholarshipDegree, setScholarshipDegree] = useState<string>('All');
 
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (heroQuery.trim()) params.set('q', heroQuery.trim());
+    if (heroLevel !== 'All') params.set('level', heroLevel);
+    if (heroCountry !== 'All') params.set('country', heroCountry);
+    const qs = params.toString();
+    navigate(qs ? `/course-finder?${qs}` : '/course-finder');
+  };
+
+  const filteredEvents = COUNSELING_SESSIONS.filter((evt) => {
+    const matchMonth = eventMonth === 'All' || evt.month === eventMonth;
+    const matchType = eventType === 'All' || evt.eventType === eventType;
+    const matchDest = eventDest === 'All' || evt.destinationFocus === eventDest;
+    return matchMonth && matchType && matchDest;
+  });
+
   const visibleDestinations =
-    activeDestinationSlug === 'all'
+    activeRegionTab === 'all'
       ? DESTINATIONS
-      : DESTINATIONS.filter((d) => d.slug === activeDestinationSlug);
+      : DESTINATIONS.filter((d) => DESTINATION_REGION_MAP[d.slug] === activeRegionTab);
 
   const filteredScholarships = SCHOLARSHIP_CATEGORIES.filter((item) => {
-    const matchCategory = scholarshipCategory === 'All' || item.fundingCategory === scholarshipCategory;
+    const matchCategory =
+      scholarshipCategory === 'All' || item.fundingCategory === scholarshipCategory;
     const matchCountry =
       scholarshipCountry === 'All' ||
       item.country === scholarshipCountry ||
@@ -67,691 +158,865 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
       item.degreeLevel === scholarshipDegree ||
       item.degreeLevel === 'All Degrees';
     return matchCategory && matchCountry && matchDegree;
-  }).slice(0, 4);
+  });
 
-  const scrollToDestinations = () => {
-    const el = document.getElementById('study-destinations');
-    el?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleSubNavCountrySelect = (slug: string) => {
-    setActiveDestinationSlug(slug);
-    scrollToDestinations();
-  };
+  const activePillar = ADVISORY_PILLARS[pillarIndex];
 
   return (
     <div>
       <PageSEO
-        title="Sail Towards Your Global Degree — Overseas Education Advisory"
-        description="Your Bridge to Top Global Universities. Honest, student-centric overseas education counseling, admissions, visa guidance, scholarships, and language coaching for the UK, Australia, Germany, Dubai, France, and South Korea."
+        title="Sail Towards Your Global Degree — Study Abroad Consultancy"
+        description="Gradsail Global helps ambitious students pursue degrees in the UK, Australia, Germany, Dubai (UAE), France, and South Korea with transparent guidance, language coaching, and end-to-end visa preparation."
       />
 
-      {/* HOME DESTINATION SUB-MENUBAR */}
-      <div
-        className="bg-slate-50/90 border-b border-slate-200"
-        role="navigation"
-        aria-label="Study Destinations Quick Sub-Menubar"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-2 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => handleSubNavCountrySelect('all')}
-            aria-pressed={activeDestinationSlug === 'all'}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              activeDestinationSlug === 'all'
-                ? 'bg-sky-700 text-white border-sky-700 shadow-xs'
-                : 'bg-white text-slate-700 border-slate-200 hover:border-sky-300 hover:text-sky-700'
-            }`}
-          >
-            <Globe
-              className="w-3.5 h-3.5 shrink-0"
-              strokeWidth={activeDestinationSlug === 'all' ? 2.1 : 1.75}
-              aria-hidden="true"
-            />
-            <span>All Countries</span>
-          </button>
+      {/* 1. LIGHT WHITE HERO SECTION WITH DAYLIGHT VECTOR ILLUSTRATION, 6 DESTINATION QUICK-CARDS & COURSE SEARCH BAR */}
+      <section className="relative bg-white text-[#0E1E25] pt-12 pb-16 lg:pt-16 lg:pb-24 border-b border-slate-200 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-6">
+              <span className="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-[#D8F48C] text-[#0E1E25] tracking-wide uppercase">
+                {SITE_CONFIG.brandPromise}
+              </span>
 
-          <span className="h-4 w-px bg-slate-200 shrink-0 mx-0.5" aria-hidden="true" />
+              <h1 className="font-serif-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-[#0E1E25]">
+                {SITE_CONFIG.tagline}
+              </h1>
 
-          {DESTINATIONS.map((dest) => {
-            const isActive = activeDestinationSlug === dest.slug;
-            return (
-              <button
-                key={dest.slug}
-                type="button"
-                onClick={() => handleSubNavCountrySelect(dest.slug)}
-                aria-pressed={isActive}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  isActive
-                    ? 'bg-sky-700 text-white border-sky-700 font-semibold shadow-xs'
-                    : 'bg-white text-slate-700 border-slate-200 hover:border-sky-300 hover:text-sky-700'
-                }`}
-              >
-                <CountryIcon
-                  country={dest.slug}
-                  className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white' : 'text-sky-700'}`}
-                  strokeWidth={isActive ? 2.1 : 1.75}
-                />
-                <span>{dest.name}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* SECTION A: HERO */}
-      <section className="relative bg-gradient-to-b from-sky-50/70 via-white to-white pt-10 pb-16 lg:pt-16 lg:pb-24 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            {/* Left Column */}
-            <div className="lg:col-span-7 flex flex-col justify-center space-y-6">
-              <p className="text-xs font-bold tracking-widest text-sky-700">
-                YOUR GLOBAL EDUCATION JOURNEY STARTS HERE
+              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                Transparent, student-first overseas education guidance across the United Kingdom, Australia, Germany, Dubai (UAE), France, and South Korea—covering admissions, scholarships, visa preparation, language coaching, and arrival support.
               </p>
 
-              <div className="space-y-3">
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-slate-950 leading-[1.12]">
-                  Sail Towards Your Global Degree
-                </h1>
-                <p className="font-display text-xl sm:text-2xl font-semibold text-sky-800">
-                  Your Bridge to Top Global Universities
-                </p>
-              </div>
-
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
-                Honest, student-centric guidance with high visa success rates and full end-to-end support.
-              </p>
-
-              {/* Hero CTAs */}
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => onOpenCounseling(undefined, 'Hero Primary CTA')}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 active:bg-sky-900 rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  onClick={() =>
+                    onOpenCounseling({ source: 'Hero Primary Book Free Consultation' })
+                  }
+                  className="inline-flex items-center gap-1.5 px-6 py-3.5 text-sm font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full shadow-md transition-colors cursor-pointer"
                 >
-                  <CalendarCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Book a Free Counseling Session</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Book Free Consultation</span>
+                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
                 </button>
-                <button
-                  type="button"
-                  onClick={scrollToDestinations}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-slate-800 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Compass className="w-4 h-4 text-sky-700 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Explore Study Destinations</span>
-                </button>
-              </div>
 
-              {/* Compact Trust Strip */}
-              <div className="pt-6 border-t border-slate-200 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-slate-700">
-                <span className="inline-flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-sky-700 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  Verified Partner Universities
-                </span>
-                <span className="text-slate-300" aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-2">
-                  <BadgeCheck className="w-4 h-4 text-sky-700 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  Zero Hidden Costs
-                </span>
-                <span className="text-slate-300" aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-sky-700 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  Personalized Guidance
-                </span>
+                <a
+                  href="#eligibility-assessment"
+                  className="inline-flex items-center gap-1.5 px-6 py-3.5 text-sm font-bold text-[#0E1E25] bg-[#D8F48C] hover:bg-[#CBEB78] rounded-full transition-colors"
+                >
+                  <span>Check Eligibility</span>
+                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                </a>
               </div>
             </div>
 
-            {/* Right Column */}
-            <div className="lg:col-span-5 flex">
+            <div className="lg:col-span-6">
               <HeroCampusIllustration />
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* SECTION B: DESTINATION DISCOVERY */}
-      <section id="study-destinations" className="py-20 lg:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-3 mb-8">
-            <p className="text-xs font-semibold text-sky-700 tracking-wide">
-              GLOBAL STUDY DESTINATIONS
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-              Find Your Perfect Study Destination
-            </h2>
-            <p className="text-base text-slate-600 leading-relaxed">
-              Explore global opportunities and find a destination that matches your academic goals, preferred course, and budget.
-            </p>
-          </div>
-
-          {/* Interactive Destination Country Selector Bar (Active / Inactive Buttons with Stroked Country Icons) */}
-          <div
-            className="flex flex-wrap items-center gap-2 mb-10 pb-6 border-b border-slate-100"
-            role="group"
-            aria-label="Filter study destinations by country"
-          >
-            <button
-              type="button"
-              onClick={() => setActiveDestinationSlug('all')}
-              aria-pressed={activeDestinationSlug === 'all'}
-              className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeDestinationSlug === 'all'
-                  ? 'bg-sky-700 text-white border-sky-700 shadow-xs'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-sky-300 hover:text-sky-700'
-              }`}
-            >
-              <Globe
-                className="w-4 h-4 shrink-0"
-                strokeWidth={activeDestinationSlug === 'all' ? 2.1 : 1.75}
-                aria-hidden="true"
-              />
-              <span>All Destinations</span>
-            </button>
-
-            {DESTINATIONS.map((dest) => {
-              const isActive = activeDestinationSlug === dest.slug;
-              return (
-                <button
-                  key={dest.slug}
-                  type="button"
-                  onClick={() => setActiveDestinationSlug(dest.slug)}
-                  aria-pressed={isActive}
-                  className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    isActive
-                      ? 'bg-sky-700 text-white border-sky-700 font-semibold shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-sky-300 hover:text-sky-700'
-                  }`}
-                >
-                  <CountryIcon
-                    country={dest.slug}
-                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-sky-700'}`}
-                    strokeWidth={isActive ? 2.1 : 1.75}
-                  />
-                  <span>{dest.name}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div
-            className={`grid grid-cols-1 ${
-              visibleDestinations.length === 1
-                ? 'max-w-2xl'
-                : 'md:grid-cols-2 lg:grid-cols-3'
-            } gap-8`}
-          >
-            {visibleDestinations.map((dest) => (
-              <article
+          {/* 6 Floating Destination Quick-Access Cards */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
+            {DESTINATIONS.map((dest) => (
+              <Link
                 key={dest.slug}
-                className="group bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-sky-300 transition-colors"
+                to={`/destinations/${dest.slug}`}
+                aria-label={`Explore ${dest.name}`}
+                className="group relative overflow-hidden min-h-[144px] bg-[#FAFAF8] hover:bg-[#F5F9E8] border border-slate-200 hover:border-[#0E1E25]/25 hover:shadow-md rounded-2xl p-4 transition-all flex flex-col items-center justify-between gap-3.5"
               >
-                <div>
-                  <DestinationArtwork slug={dest.slug} className="h-48" />
-                  <div className="p-6 space-y-4">
-                    <div>
-                      <p className="text-xs text-slate-500 font-medium">
-                        {dest.regionLabel}
-                      </p>
-                      <div className="flex items-center gap-2.5 mt-1.5">
-                        <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 bg-sky-50/60 text-sky-700 shrink-0 group-hover:border-sky-300 group-hover:bg-sky-100/70 transition-colors">
-                          <CountryIcon country={dest.slug} className="w-5 h-5" strokeWidth={1.75} />
-                        </span>
-                        <h3 className="font-display text-xl font-bold text-slate-900">
-                          {dest.name}
-                        </h3>
-                      </div>
-                      <p className="text-sm text-slate-600 mt-3 leading-relaxed">
-                        {dest.shortDescription}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-slate-100 space-y-2.5 text-xs">
-                      <div>
-                        <span className="font-semibold text-slate-900 block">
-                          Popular Courses:
-                        </span>
-                        <span className="text-slate-600">
-                          {dest.popularCourses.join(' · ')}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="font-semibold text-slate-900 block">
-                          University Categories & Examples:
-                        </span>
-                        <span className="text-slate-600">
-                          {dest.universityCategories}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+                <div className="flex-1 flex items-center justify-center w-full">
+                  <CountryFlagCover country={dest.slug} />
                 </div>
-
-                <div className="px-6 pb-6 pt-2">
-                  <Link
-                    to={`/destinations/${dest.slug}`}
-                    className="w-full inline-flex items-center justify-between gap-2 px-4 py-2.5 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-700 hover:text-white rounded-lg transition-colors whitespace-nowrap"
-                  >
-                    <span className="inline-flex items-center gap-2">
-                      <CountryIcon country={dest.slug} className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                      <span>{dest.ctaLabel}</span>
-                    </span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform shrink-0" strokeWidth={1.75} />
-                  </Link>
-                </div>
-              </article>
+                <span className="relative z-10 inline-flex items-center gap-1 px-4 py-1.5 text-xs font-bold text-white bg-[#E31B23] group-hover:bg-[#C8141B] rounded-full shadow-xs transition-colors">
+                  <span>Explore</span>
+                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                </span>
+              </Link>
             ))}
           </div>
 
-          {activeDestinationSlug !== 'all' && (
-            <div className="mt-6">
+          {/* Interactive Course & Destination Search Bar */}
+          <form
+            onSubmit={handleHeroSearch}
+            className="bg-white rounded-2xl md:rounded-full p-3 md:p-2.5 shadow-2xl border border-slate-200 text-[#0E1E25] grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center"
+          >
+            <div className="md:col-span-5 flex items-center gap-2.5 px-3">
+              <Search className="w-4 h-4 text-[#2835D6] shrink-0" />
+              <input
+                type="text"
+                value={heroQuery}
+                onChange={(e) => setHeroQuery(e.target.value)}
+                placeholder="Search subject or course (e.g., Data Science, Law, Engineering)"
+                aria-label="Search course or subject"
+                className="w-full py-2 text-sm outline-none bg-transparent placeholder:text-slate-400"
+              />
+            </div>
+
+            <div className="md:col-span-3 md:border-l md:border-slate-200 px-3">
+              <select
+                aria-label="Filter by study level"
+                value={heroLevel}
+                onChange={(e) => setHeroLevel(e.target.value)}
+                className="w-full py-2 text-sm font-medium bg-transparent outline-none text-[#0E1E25]"
+              >
+                <option value="All">All Study Levels</option>
+                <option value="Undergraduate">Undergraduate</option>
+                <option value="Postgraduate">Postgraduate</option>
+                <option value="Doctoral / PhD">Doctoral / PhD</option>
+                <option value="Diploma / Foundation">Diploma / Foundation</option>
+              </select>
+            </div>
+
+            <div className="md:col-span-2 md:border-l md:border-slate-200 px-3">
+              <select
+                aria-label="Filter by destination"
+                value={heroCountry}
+                onChange={(e) => setHeroCountry(e.target.value)}
+                className="w-full py-2 text-sm font-medium bg-transparent outline-none text-[#0E1E25]"
+              >
+                <option value="All">All Destinations</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="Australia">Australia</option>
+                <option value="Germany">Germany</option>
+                <option value="Dubai (UAE)">Dubai (UAE)</option>
+                <option value="France">France</option>
+                <option value="South Korea">South Korea</option>
+              </select>
+            </div>
+
+            <div className="md:col-span-2 flex justify-end">
+              <button
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-5 py-3 text-xs sm:text-sm font-bold text-white bg-[#2835D6] hover:bg-[#1E28B5] rounded-full transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span>Find Courses</span>
+                <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      {/* 2. EVENTS & COUNSELING SESSIONS FILTER SECTION */}
+      <section className="py-16 lg:py-20 bg-[#F8F8F6] border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <p className="text-xs font-bold text-[#2835D6] tracking-wider uppercase">
+                Live Webinars &amp; Advisory Clinics
+              </p>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#0E1E25]">
+                Upcoming Counseling Sessions &amp; Workshops
+              </h2>
+            </div>
+            {(eventMonth !== 'All' || eventType !== 'All' || eventDest !== 'All') && (
               <button
                 type="button"
-                onClick={() => setActiveDestinationSlug('all')}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                onClick={() => {
+                  setEventMonth('All');
+                  setEventType('All');
+                  setEventDest('All');
+                }}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2835D6] hover:underline cursor-pointer"
               >
-                <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>Show All 6 Study Destinations</span>
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Session Filters</span>
               </button>
+            )}
+          </div>
+
+          {/* White Card Dropdown Filter Bar */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-4 shadow-2xs">
+            <div>
+              <label htmlFor="evt-month" className="block text-xs font-bold text-[#0E1E25] mb-1.5">
+                Schedule Window
+              </label>
+              <select
+                id="evt-month"
+                value={eventMonth}
+                onChange={(e) => setEventMonth(e.target.value)}
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-[#F8F8F6] outline-none focus:border-[#2835D6]"
+              >
+                <option value="All">All Upcoming Months</option>
+                <option value="May">May Sessions</option>
+                <option value="June">June Sessions</option>
+                <option value="July">July Sessions</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="evt-type" className="block text-xs font-bold text-[#0E1E25] mb-1.5">
+                Event Type
+              </label>
+              <select
+                id="evt-type"
+                value={eventType}
+                onChange={(e) => setEventType(e.target.value)}
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-[#F8F8F6] outline-none focus:border-[#2835D6]"
+              >
+                <option value="All">All Session Formats</option>
+                <option value="Live Webinar">Live Webinar</option>
+                <option value="Document Clinic">Document Clinic</option>
+                <option value="One-on-One Desk">One-on-One Desk</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="evt-dest" className="block text-xs font-bold text-[#0E1E25] mb-1.5">
+                Destination Focus
+              </label>
+              <select
+                id="evt-dest"
+                value={eventDest}
+                onChange={(e) => setEventDest(e.target.value)}
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-[#F8F8F6] outline-none focus:border-[#2835D6]"
+              >
+                <option value="All">All Study Hubs</option>
+                <option value="Germany">Germany</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="Multi-Country">France, Korea &amp; Dubai</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Filtered Event Cards */}
+          {filteredEvents.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+              <p className="font-serif-display text-xl font-bold text-[#0E1E25]">
+                No scheduled workshops match that combination
+              </p>
+              <p className="text-sm text-slate-600">
+                Reset the session filters or book a private 1-on-1 consultation at your convenience.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {filteredEvents.map((evt) => (
+                <article
+                  key={evt.id}
+                  className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-5 hover:border-[#2835D6]/50 transition-colors"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`px-3 py-1 rounded-full text-[11px] font-bold tracking-wide ${
+                          evt.format === 'ONLINE'
+                            ? 'bg-[#D8F48C] text-[#0E1E25]'
+                            : 'bg-[#87CEEB]/50 text-[#0E1E25]'
+                        }`}
+                      >
+                        {evt.format}
+                      </span>
+                      <span className="text-xs font-bold text-[#2835D6]">{evt.eventType}</span>
+                    </div>
+
+                    <h3 className="font-serif-display text-xl font-bold text-[#0E1E25] leading-snug">
+                      {evt.title}
+                    </h3>
+
+                    <p className="text-sm text-slate-600 leading-relaxed">{evt.summary}</p>
+                  </div>
+
+                  <div className="space-y-4 pt-3 border-t border-slate-100">
+                    <div className="space-y-1.5 text-xs text-slate-600">
+                      <p className="flex items-center gap-2 font-semibold text-[#0E1E25]">
+                        <Calendar className="w-3.5 h-3.5 text-[#2835D6]" />
+                        <span>{evt.dateLabel}</span>
+                      </p>
+                      <p className="flex items-center gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-[#2835D6]" />
+                        <span>{evt.timeLabel}</span>
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onOpenCounseling({
+                          defaultCountry: evt.targetCountry,
+                          source: `Session Booking: ${evt.title}`,
+                        })
+                      }
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-xs font-bold text-white bg-[#2835D6] hover:bg-[#1E28B5] rounded-full transition-colors cursor-pointer"
+                    >
+                      <span>Reserve Free Slot</span>
+                      <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                    </button>
+                  </div>
+                </article>
+              ))}
             </div>
           )}
         </div>
       </section>
 
-      {/* SECTION C: FOUR-STEP STUDENT JOURNEY */}
-      <section className="py-20 lg:py-24 bg-slate-50 border-y border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-3 mb-14">
-            <p className="text-xs font-semibold text-sky-700 tracking-wide">
-              STRUCTURED END-TO-END ROADMAP
+      {/* 3. TWO-COLUMN FEATURE SPLIT: FOR STUDENTS (#87CEEB) & FOR UNIVERSITIES (#F8F8F6) */}
+      <section className="py-16 lg:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="bg-[#87CEEB] rounded-3xl p-8 md:p-10 text-[#0E1E25] flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <GraduationCapVectorIcon className="w-16 h-16" />
+              <p className="text-xs font-bold uppercase tracking-wider text-[#0E1E25]/80">
+                For Ambitious Students
+              </p>
+              <h2 className="font-serif-display text-3xl font-bold">
+                Personalized Course Matching &amp; Offer Support
+              </h2>
+              <p className="text-sm sm:text-base text-[#0E1E25]/90 leading-relaxed">
+                Explore undergraduate, postgraduate, doctoral, and diploma options across six premier destinations. Receive honest cost breakdowns, SOP feedback, scholarship checks, and complete visa readiness preparation.
+              </p>
+            </div>
+            <div>
+              <Link
+                to="/course-finder"
+                className="inline-flex items-center gap-1.5 px-6 py-3 text-sm font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full transition-colors"
+              >
+                <span>Explore Course Finder</span>
+                <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="bg-[#F8F8F6] border border-slate-200 rounded-3xl p-8 md:p-10 text-[#0E1E25] flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <UniversityBuildingVectorIcon className="w-16 h-16" />
+              <p className="text-xs font-bold uppercase tracking-wider text-[#2835D6]">
+                For University Partners
+              </p>
+              <h2 className="font-serif-display text-3xl font-bold">
+                Ethical Recruitment &amp; Prepared Applicants
+              </h2>
+              <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                Gradsail Global collaborates with accredited institutions through rigorous pre-screening, document verification, apostille compliance, and language readiness—connecting prepared students with the right academic departments.
+              </p>
+            </div>
+            <div>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-1.5 px-6 py-3 text-sm font-bold text-white bg-[#2835D6] hover:bg-[#1E28B5] rounded-full transition-colors"
+              >
+                <span>Connect With Our Team</span>
+                <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. TABBED DESTINATION EXPLORER BY REGION (ALL 6 BLUEPRINT DESTINATIONS) */}
+      <section className="py-16 lg:py-22 bg-[#F8F8F6] border-y border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <p className="text-xs font-bold text-[#2835D6] tracking-wider uppercase">
+                Where Will You Study?
+              </p>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#0E1E25]">
+                Explore Our 6 Global Study Destinations
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {REGION_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveRegionTab(tab.id)}
+                  className={`px-4 py-2 text-xs font-bold rounded-full transition-colors whitespace-nowrap cursor-pointer ${
+                    activeRegionTab === tab.id
+                      ? 'bg-[#2835D6] text-white shadow-xs'
+                      : 'bg-white border border-slate-200 text-slate-700 hover:border-[#2835D6]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {visibleDestinations.map((dest) => (
+              <article
+                key={dest.slug}
+                className="bg-white rounded-3xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-[#2835D6]/40 transition-colors shadow-2xs"
+              >
+                <div>
+                  <div className="relative">
+                    <DestinationArtwork slug={dest.slug} className="h-44" />
+                    <div className="absolute top-3 left-3">
+                      <CountryFlagBadge
+                        country={dest.slug}
+                        label={dest.name}
+                        size="md"
+                        variant="overlay"
+                      />
+                    </div>
+                  </div>
+                  <div className="p-6 space-y-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-[#2835D6] uppercase tracking-wider">
+                        {dest.regionLabel}
+                      </span>
+                      <span className="text-slate-500">{dest.shortName}</span>
+                    </div>
+                    <h3 className="font-serif-display text-2xl font-bold text-[#0E1E25]">
+                      Study in {dest.name}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{dest.shortDescription}</p>
+                    <p className="text-xs text-slate-500 pt-1">
+                      <strong className="text-[#0E1E25]">Key Sectors:</strong>{' '}
+                      {dest.popularCourses.slice(0, 3).join(' · ')}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-6 pb-6 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <Link
+                    to={`/destinations/${dest.slug}`}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#2835D6] hover:underline"
+                  >
+                    <span>Destination Guide</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenCounseling({
+                        defaultCountry: dest.name === 'Dubai (UAE)' ? 'Dubai / UAE' : dest.name,
+                        source: `Destination Explorer: ${dest.name}`,
+                      })
+                    }
+                    className="px-4 py-2 text-xs font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full transition-colors cursor-pointer"
+                  >
+                    Apply Now &gt;
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. SIX CORE SERVICES + DARK #0E1E25 STUDENT ESSENTIALS STRIP */}
+      <section className="py-16 lg:py-22 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-xs font-bold text-[#2835D6] tracking-wider uppercase">
+              End-to-End Student Support
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-              Your Journey to a Global Degree
+            <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#0E1E25]">
+              Our 6 Core Study Abroad Services
             </h2>
             <p className="text-base text-slate-600">
-              Every international application follows a clear four-stage progression designed to keep your academic, financial, and visa milestones on track.
+              Every stage of your degree journey—from profile evaluation and admissions to blocked accounts, apostille verification, language coaching, and arrival housing.
             </p>
           </div>
 
-          {/* Horizontal 4-Step Timeline on Desktop / Vertical on Mobile */}
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 relative">
-            {JOURNEY_STEPS.map((item, idx) => (
-              <div
-                key={item.step}
-                className="relative bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between"
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {SERVICES.map((svc) => (
+              <Link
+                key={svc.slug}
+                to={`/services/${svc.slug}`}
+                className="group bg-[#F8F8F6] hover:bg-white rounded-2xl border border-slate-200 hover:border-[#2835D6] p-6 flex flex-col justify-between space-y-4 transition-all"
               >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <span className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 bg-sky-50/70 text-sky-700 shrink-0">
-                        <JourneyStepIcon step={item.step} className="w-4 h-4" strokeWidth={1.75} />
-                      </span>
-                      <span className="font-mono text-xs font-semibold text-sky-700 tracking-wider">
-                        STEP {item.step}
-                      </span>
-                    </div>
-                    {idx < JOURNEY_STEPS.length - 1 && (
-                      <ArrowRight
-                        className="hidden lg:inline-block w-4 h-4 text-slate-300"
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
-                  <h3 className="font-display text-xl font-bold text-slate-900">
-                    {item.title}
+                <div className="space-y-3">
+                  <span className="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-[#D8F48C] text-[#0E1E25]">
+                    SERVICE {svc.number}
+                  </span>
+                  <h3 className="font-serif-display text-xl font-bold text-[#0E1E25] group-hover:text-[#2835D6] transition-colors">
+                    {svc.title}
                   </h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {item.description}
-                  </p>
+                  <p className="text-sm text-slate-600 leading-relaxed">{svc.blueprintSummary}</p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-500">
-                  Outcome: {item.deliverable}
-                </div>
-              </div>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2835D6]">
+                  <span>View Service Details</span>
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                </span>
+              </Link>
             ))}
           </div>
 
-          <div className="mt-10 flex items-center justify-start">
-            <button
-              type="button"
-              onClick={() => onOpenCounseling(undefined, '4-Step Journey CTA')}
-              className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 active:bg-sky-900 rounded-xl shadow-xs transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Compass className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Start Your Journey</span>
-              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            </button>
+          {/* Student Essentials Strip (Light Theme) */}
+          <div className="bg-[#F8F8F6] text-[#0E1E25] border border-slate-200 rounded-3xl p-8 lg:p-10 space-y-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <span className="inline-block text-xs font-bold text-[#2835D6] uppercase tracking-wider">
+                  Student Essentials &amp; Pre-Departure Readiness
+                </span>
+                <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#0E1E25]">
+                  Financial, Legal, Language &amp; Housing Essentials Under One Roof
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => onOpenCounseling({ source: 'Student Essentials Strip CTA' })}
+                className="px-5 py-2.5 text-xs font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full whitespace-nowrap self-start md:self-auto cursor-pointer"
+              >
+                Request Essentials Support &gt;
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {STUDENT_ESSENTIALS.map((item) => (
+                <Link
+                  key={item.id}
+                  to={`/services/${item.serviceSlug}`}
+                  className="bg-white hover:border-[#2835D6] border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-colors shadow-2xs"
+                >
+                  <div className="space-y-3">
+                    <StudentEssentialVectorIcon id={item.id} className="w-11 h-11" />
+                    <h4 className="text-base font-bold text-[#0E1E25]">{item.title}</h4>
+                    <p className="text-xs text-slate-600 leading-relaxed">{item.description}</p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2835D6]">
+                    <span>{item.ctaLabel}</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION D: ABOUT GRADSAIL GLOBAL */}
-      <section className="py-20 lg:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
-            <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-              <div className="space-y-4">
-                <p className="text-xs font-semibold text-sky-700 tracking-wide">
-                  ABOUT GRADSAIL GLOBAL
-                </p>
-                <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-                  Honest, Student-Centric Overseas Education Advisory
-                </h2>
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-                  At Gradsail Global, our mission is to simplify study abroad journeys by providing verified university partnerships, transparent fee structures, and expert guidance without hidden costs.
-                </p>
-              </div>
-
-              {/* Three Value Propositions */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                  <div className="flex items-center gap-2 text-sky-700">
-                    <GraduationCap className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    <p className="font-mono text-xs font-semibold">01. VERIFIED</p>
-                  </div>
-                  <h3 className="font-display font-bold text-slate-900 text-base">
-                    Verified Partner Universities
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Course shortlisting aligned with accredited global institutions and your academic eligibility.
-                  </p>
-                </div>
-
-                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                  <div className="flex items-center gap-2 text-sky-700">
-                    <BadgeCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    <p className="font-mono text-xs font-semibold">02. TRANSPARENT</p>
-                  </div>
-                  <h3 className="font-display font-bold text-slate-900 text-base">
-                    Zero Hidden Costs
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Complete clarity on university tuition, statutory visa fees, blocked accounts, and living costs.
-                  </p>
-                </div>
-
-                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
-                  <div className="flex items-center gap-2 text-sky-700">
-                    <ShieldCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    <p className="font-mono text-xs font-semibold">03. RIGOROUS</p>
-                  </div>
-                  <h3 className="font-display font-bold text-slate-900 text-base">
-                    High Visa Success Rate
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Embassy-aligned documentation audits, financial file preparation, and mock visa interviews.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2 flex flex-wrap items-center gap-4">
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-sky-700 hover:text-sky-800"
-                >
-                  <BookOpen className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>Read Our Mission & Advisory Approach</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                </Link>
-              </div>
+      {/* 6. 4-STEP STUDENT JOURNEY + ABOUT SPLIT WITH COUNSELING ILLUSTRATION */}
+      <section className="py-16 lg:py-22 bg-[#F8F8F6] border-y border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+          <div className="space-y-8">
+            <div className="max-w-2xl space-y-2">
+              <p className="text-xs font-bold text-[#2835D6] uppercase tracking-wider">
+                Structured Roadmap
+              </p>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#0E1E25]">
+                Your 4-Step Study Abroad Journey
+              </h2>
             </div>
 
-            <div className="lg:col-span-5 flex">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+              {JOURNEY_STEPS.map((step) => (
+                <div
+                  key={step.step}
+                  className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3 flex flex-col justify-between"
+                >
+                  <div className="space-y-2.5">
+                    <span className="inline-block font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-[#D8F48C] text-[#0E1E25]">
+                      STEP {step.step}
+                    </span>
+                    <h3 className="font-serif-display text-xl font-bold text-[#0E1E25]">
+                      {step.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{step.description}</p>
+                  </div>
+                  <p className="text-xs font-semibold text-[#2835D6] pt-3 border-t border-slate-100">
+                    {step.deliverable}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+            <div className="lg:col-span-6">
               <CounselingSessionIllustration />
             </div>
+            <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200 p-8 md:p-10 flex flex-col justify-center space-y-5">
+              <span className="text-xs font-bold text-[#2835D6] uppercase tracking-wider">
+                About Gradsail Global
+              </span>
+              <h2 className="font-serif-display text-3xl font-bold text-[#0E1E25]">
+                Honest Guidance Without Hidden Costs
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                At Gradsail Global, our mission is to simplify study abroad journeys by providing verified university partnerships, transparent fee structures, and expert guidance without hidden costs.
+              </p>
+              <ul className="space-y-2.5 text-sm text-slate-700">
+                <li className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-[#2835D6] shrink-0 mt-1" />
+                  <span>Zero hidden advisory fees—all statutory and university charges explained upfront.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-[#2835D6] shrink-0 mt-1" />
+                  <span>Direct preparation for IELTS Academic, PTE Academic, and German A1–B2 modules.</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-[#2835D6] shrink-0 mt-1" />
+                  <span>Realistic admission and visa readiness guidance built on official embassy checklists.</span>
+                </li>
+              </ul>
+              <div className="pt-2 flex flex-wrap gap-3">
+                <Link
+                  to="/about"
+                  className="inline-flex items-center gap-1.5 px-6 py-3 text-xs font-bold text-white bg-[#2835D6] hover:bg-[#1E28B5] rounded-full transition-colors"
+                >
+                  <span>Read Our Philosophy</span>
+                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => onOpenCounseling({ source: 'About Section CTA' })}
+                  className="inline-flex items-center gap-1.5 px-6 py-3 text-xs font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full transition-colors cursor-pointer"
+                >
+                  <span>Book Free Consultation</span>
+                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION E: SCHOLARSHIP DESK */}
-      <section className="py-20 lg:py-24 bg-sky-50/50 border-y border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-            <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-semibold text-sky-700 tracking-wide">
-                SCHOLARSHIP DESK
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-                Make Your Global Education More Affordable
+      {/* 7. ADVISOR SPOTLIGHT (WHITE LIGHT CARD) + INTERACTIVE ADVISORY EXPERIENCE SLIDER */}
+      <section className="py-16 lg:py-22 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          <div className="lg:col-span-5 bg-white border border-slate-200 shadow-sm text-[#0E1E25] rounded-3xl p-8 md:p-10 flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#D8F48C] text-[#0E1E25] uppercase tracking-wider">
+                Advisor Spotlight
+              </span>
+              <h2 className="font-serif-display text-3xl font-bold leading-snug text-[#0E1E25]">
+                Talk Directly With a Dedicated Destination Counselor
               </h2>
-              <p className="text-base text-slate-600">
-                Get guidance on securing merit-based, need-based, and institutional tuition fee waivers.
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Whether you are evaluating German public tuition-free programs, UK 1-year Master’s tracks, Australian Go8 degrees, French Grandes Écoles, South Korea STEM tracks, or Dubai branch campuses, get straightforward 1-on-1 clarity.
+              </p>
+            </div>
+            <div>
+              <button
+                type="button"
+                onClick={() => onOpenCounseling({ source: 'Advisor Spotlight CTA' })}
+                className="inline-flex items-center gap-1.5 px-6 py-3.5 text-sm font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full transition-colors cursor-pointer"
+              >
+                <span>Speak With an Advisor</span>
+                <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+              </button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 bg-[#F8F8F6] border border-slate-200 rounded-3xl p-8 md:p-10 flex flex-col justify-between space-y-6">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-1" aria-label="Five-star advisory commitment">
+                {[0, 1, 2, 3, 4].map((star) => (
+                  <Star
+                    key={star}
+                    className="w-4 h-4 text-[#E31B23] fill-[#E31B23]"
+                    aria-hidden="true"
+                  />
+                ))}
+                <span className="ml-2 text-xs font-bold text-[#0E1E25]">
+                  Student-First Advisory Standard
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="Previous advisory standard"
+                  onClick={() =>
+                    setPillarIndex((prev) =>
+                      prev === 0 ? ADVISORY_PILLARS.length - 1 : prev - 1
+                    )
+                  }
+                  className="w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-[#2835D6] flex items-center justify-center text-[#0E1E25] cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next advisory standard"
+                  onClick={() =>
+                    setPillarIndex((prev) => (prev + 1) % ADVISORY_PILLARS.length)
+                  }
+                  className="w-9 h-9 rounded-full bg-white border border-slate-200 hover:border-[#2835D6] flex items-center justify-center text-[#0E1E25] cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <span className="text-xs font-bold text-[#2835D6] tracking-wider uppercase">
+                {activePillar.badge}
+              </span>
+              <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#0E1E25]">
+                {activePillar.title}
+              </h3>
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                {activePillar.description}
               </p>
             </div>
 
+            <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+              <span className="text-xs font-bold text-[#0E1E25]">{activePillar.highlight}</span>
+              <div className="flex items-center gap-1.5">
+                {ADVISORY_PILLARS.map((pillar, idx) => (
+                  <button
+                    key={pillar.badge}
+                    type="button"
+                    aria-label={`View advisory pillar ${idx + 1}`}
+                    onClick={() => setPillarIndex(idx)}
+                    className={`h-2 rounded-full transition-all cursor-pointer ${
+                      pillarIndex === idx ? 'w-6 bg-[#2835D6]' : 'w-2 bg-slate-300'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. REPRESENTATIVE UNIVERSITY CATEGORIES MARQUEE (LIGHT WHITE) */}
+      <section className="py-10 bg-white text-[#0E1E25] overflow-hidden border-y border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5 flex items-center justify-between">
+          <p className="text-xs font-bold text-[#2835D6] tracking-wider uppercase">
+            Global Academic Institutions &amp; University Categories
+          </p>
+          <span className="text-xs text-slate-500">Verified Pathway Guidance</span>
+        </div>
+
+        <div className="relative overflow-hidden">
+          <div className="animate-gs-marquee gap-4 py-1">
+            {[...UNIVERSITY_CATEGORY_MARQUEE, ...UNIVERSITY_CATEGORY_MARQUEE].map((item, idx) => (
+              <div
+                key={`${item.label}-${idx}`}
+                className="shrink-0 bg-[#F8F8F6] border border-slate-200 rounded-full px-5 py-2.5 flex items-center gap-2.5"
+              >
+                <CountryFlag
+                  country={item.region}
+                  className="w-5 h-3.5 rounded-[3px] shrink-0 ring-1 ring-black/10"
+                />
+                <span className="text-sm font-bold text-[#0E1E25] whitespace-nowrap">{item.label}</span>
+                <span className="text-xs font-semibold text-[#2835D6] whitespace-nowrap">· {item.region}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. INTERACTIVE SCHOLARSHIP DESK FILTER */}
+      <section className="py-16 lg:py-22 bg-[#F8F8F6] border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <p className="text-xs font-bold text-[#2835D6] tracking-wider uppercase">
+                Scholarship Discovery Desk
+              </p>
+              <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#0E1E25]">
+                Explore Merit, Need-Based &amp; Fee Waiver Pathways
+              </h2>
+            </div>
             <Link
               to="/scholarships"
-              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-xl transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2835D6] hover:underline"
             >
-              <Award className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Explore Scholarship Options</span>
-              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>Open Full Scholarship Desk</span>
+              <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
 
-          {/* Interactive Filters with Stroked Country Button Tabs */}
-          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 mb-8 space-y-4">
-            <div className="space-y-2">
-              <span className="block text-xs font-semibold text-slate-700">
-                Filter by Destination Country
-              </span>
-              <div
-                className="flex flex-wrap items-center gap-2"
-                role="group"
-                aria-label="Filter scholarships by country"
-              >
-                {SCHOLARSHIP_COUNTRIES.map((country) => {
-                  const active = scholarshipCountry === country;
-                  return (
-                    <button
-                      key={country}
-                      type="button"
-                      onClick={() => setScholarshipCountry(country)}
-                      aria-pressed={active}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        active
-                          ? 'bg-sky-700 text-white border-sky-700 font-semibold shadow-xs'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white hover:border-sky-300 hover:text-sky-700'
-                      }`}
-                    >
-                      {country === 'All' ? (
-                        <Globe
-                          className="w-3.5 h-3.5 shrink-0"
-                          strokeWidth={active ? 2.1 : 1.75}
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <CountryIcon
-                          country={country}
-                          className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-white' : 'text-sky-700'}`}
-                          strokeWidth={active ? 2.1 : 1.75}
-                        />
-                      )}
-                      <span>{country === 'All' ? 'All Countries' : country}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+          {/* Filters */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="home-sch-cat" className="block text-xs font-semibold text-slate-700 mb-1">
-                  Scholarship Category
+                <label htmlFor="sch-cat" className="block text-xs font-bold text-[#0E1E25] mb-1.5">
+                  Funding Type
                 </label>
                 <select
-                  id="home-sch-cat"
+                  id="sch-cat"
                   value={scholarshipCategory}
                   onChange={(e) => setScholarshipCategory(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-600"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-[#F8F8F6] outline-none"
                 >
-                  <option value="All">All Funding Categories</option>
+                  <option value="All">All Funding Types</option>
                   <option value="Merit-Based">Merit-Based</option>
+                  <option value="Need-Based">Need-Based</option>
                   <option value="Institutional Fee Waiver">Institutional Fee Waiver</option>
                   <option value="Public / Government">Public / Government</option>
-                  <option value="Need-Based">Need-Based</option>
                 </select>
               </div>
 
               <div>
-                <label htmlFor="home-sch-degree" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="sch-deg" className="block text-xs font-bold text-[#0E1E25] mb-1.5">
                   Degree Level
                 </label>
                 <select
-                  id="home-sch-degree"
+                  id="sch-deg"
                   value={scholarshipDegree}
                   onChange={(e) => setScholarshipDegree(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-600"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-[#F8F8F6] outline-none"
                 >
                   <option value="All">All Degree Levels</option>
                   <option value="Bachelor's">Bachelor&apos;s</option>
                   <option value="Master's">Master&apos;s</option>
+                  <option value="Doctoral / PhD">Doctoral / PhD</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="sch-cnt" className="block text-xs font-bold text-[#0E1E25] mb-1.5">
+                  Country
+                </label>
+                <select
+                  id="sch-cnt"
+                  value={scholarshipCountry}
+                  onChange={(e) => setScholarshipCountry(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-[#F8F8F6] outline-none"
+                >
+                  {SCHOLARSHIP_COUNTRIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c === 'All' ? 'All 6 Countries' : c}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
           </div>
 
-          {/* Scholarship Cards */}
-          {filteredScholarships.length === 0 ? (
-            <div className="bg-white rounded-xl border border-slate-200 p-8 text-center space-y-3">
-              <p className="text-sm text-slate-600">
-                No informational scholarship categories match that exact filter combination.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setScholarshipCategory('All');
-                  setScholarshipCountry('All');
-                  setScholarshipDegree('All');
-                }}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:underline cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                <span>Reset Filters</span>
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {filteredScholarships.map((sch) => (
-                <div
-                  key={sch.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-sky-700">
-                        <CountryIcon
-                          country={sch.country}
-                          className="w-3.5 h-3.5 text-sky-700 shrink-0"
-                          strokeWidth={1.75}
-                        />
-                        <span>{sch.country}</span>
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{sch.fundingCategory}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{sch.degreeLevel}</span>
-                    </div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">
-                      {sch.title}
-                    </h3>
-                    <p className="text-sm text-slate-600">
-                      {sch.fundingTypeSummary}
-                    </p>
-                    <ul className="space-y-1 pt-1 text-xs text-slate-600">
-                      {sch.indicativeEligibility.slice(0, 2).map((el, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <span className="text-sky-700 font-bold">•</span>
-                          <span>{el}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-4 text-xs text-slate-500">
-                    <span>{sch.verificationLabel}</span>
-                    <Link
-                      to="/scholarships"
-                      className="inline-flex items-center gap-1 font-semibold text-sky-700 hover:text-sky-800 whitespace-nowrap shrink-0"
-                    >
-                      <span>Details</span>
-                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* SECTION F: RESOURCE HUB */}
-      <section className="py-20 lg:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-            <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-semibold text-sky-700 tracking-wide">
-                STUDENT RESOURCE HUB
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-                Everything You Need to Study Abroad
-              </h2>
-              <p className="text-base text-slate-600">
-                Country guides, visa interview checklists, cost-of-living frameworks, SOP templates, and language preparation roadmaps.
-              </p>
-            </div>
-
-            <Link
-              to="/resources"
-              className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors whitespace-nowrap shrink-0 self-start lg:self-auto"
-            >
-              <BookOpen className="w-4 h-4 text-sky-700 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Browse All Guides & Checklists</span>
-              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {RESOURCES.slice(0, 8).map((res) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredScholarships.slice(0, 6).map((item) => (
               <article
-                key={res.id}
-                className="bg-slate-50/70 rounded-2xl border border-slate-200 p-6 flex flex-col justify-between hover:border-sky-300 transition-colors"
+                key={item.id}
+                className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
-                    <span className="font-semibold text-sky-700">{res.category}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{res.readTime}</span>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="px-2.5 py-0.5 rounded-full font-bold bg-[#D8F48C] text-[#0E1E25]">
+                      {item.fundingCategory}
+                    </span>
+                    <CountryFlagBadge
+                      country={item.country}
+                      label={item.country}
+                      size="sm"
+                      variant="light"
+                    />
                   </div>
-                  <h3 className="font-display text-base font-bold text-slate-900">
-                    {res.title}
+                  <h3 className="font-serif-display text-lg font-bold text-[#0E1E25]">
+                    {item.title}
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    {res.shortDescription}
+                    {item.fundingTypeSummary}
                   </p>
                 </div>
 
-                <div className="pt-5 mt-5 border-t border-slate-200/80 flex items-center justify-between">
-                  {res.downloadUrl ? (
-                    <a
-                      href={res.downloadUrl}
-                      download
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:text-sky-800"
-                    >
-                      <Download className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Download PDF Guide</span>
-                    </a>
-                  ) : (
-                    <Link
-                      to={`/resources?guide=${res.slug}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:text-sky-800"
-                    >
-                      <BookOpen className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-                      <span>Read Guide</span>
-                    </Link>
-                  )}
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-slate-500">
+                    {item.degreeLevel}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenCounseling({
+                        defaultCountry:
+                          item.country === 'Multi-Country'
+                            ? ''
+                            : item.country === 'Dubai (UAE)'
+                              ? 'Dubai / UAE'
+                              : item.country,
+                        source: `Scholarship Card: ${item.title}`,
+                      })
+                    }
+                    className="text-xs font-bold text-[#E31B23] hover:underline cursor-pointer"
+                  >
+                    Check Eligibility &gt;
+                  </button>
                 </div>
               </article>
             ))}
@@ -759,159 +1024,198 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
         </div>
       </section>
 
-      {/* SECTION G: FREE ELIGIBILITY ASSESSMENT */}
-      <section id="eligibility-assessment" className="py-20 lg:py-24 bg-slate-900 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-3 mb-10">
-            <p className="text-xs font-semibold text-sky-400 tracking-wide">
-              FREE STUDY ABROAD ELIGIBILITY ASSESSMENT
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              Check Your Study Abroad Eligibility
-            </h2>
-            <p className="text-base text-slate-300">
-              Tell us a little about yourself and your study plans so our team can understand your requirements.
-            </p>
+      {/* 10. STUDY GUIDES GRID & ADVISORY BRIEFINGS */}
+      <section className="py-16 lg:py-22 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+          {/* Study Guides Grid */}
+          <div className="space-y-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="space-y-2">
+                <p className="text-xs font-bold text-[#2835D6] tracking-wider uppercase">
+                  Resource Hub
+                </p>
+                <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#0E1E25]">
+                  Essential Study Guides &amp; Checklists
+                </h2>
+              </div>
+              <Link
+                to="/resources"
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#2835D6] hover:underline"
+              >
+                <span>Browse All Study Guides</span>
+                <ChevronRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+              {RESOURCES.slice(0, 4).map((res) => (
+                <article
+                  key={res.id}
+                  className="bg-[#F8F8F6] rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4 hover:border-[#2835D6]/50 transition-colors"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <ResourceGuideVectorBadge category={res.category} className="w-9 h-9" />
+                      <span className="text-[11px] font-semibold text-slate-500">
+                        {res.readTime}
+                      </span>
+                    </div>
+                    <p className="text-[11px] font-bold text-[#2835D6] uppercase tracking-wider">
+                      {res.category}
+                    </p>
+                    <h3 className="font-serif-display text-base font-bold text-[#0E1E25] leading-snug">
+                      {res.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+                      {res.shortDescription}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                    <Link
+                      to={`/resources?guide=${res.slug}`}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#0E1E25] hover:text-[#2835D6]"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>Read Guide</span>
+                    </Link>
+                    {res.downloadUrl && (
+                      <a
+                        href={res.downloadUrl}
+                        download
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#2835D6] hover:underline"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>PDF</span>
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
 
-          <div className="text-slate-900">
-            <EligibilityForm />
+          {/* Advisory Briefings Grid */}
+          <div className="space-y-6 pt-6 border-t border-slate-200">
+            <div className="space-y-1">
+              <p className="text-xs font-bold text-[#2835D6] tracking-wider uppercase">
+                Advisory Briefings
+              </p>
+              <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#0E1E25]">
+                Key Planning Notes for 2027 Intakes
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {ADVISORY_UPDATES.map((upd) => (
+                <article
+                  key={upd.id}
+                  className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-4"
+                >
+                  <div className="space-y-2.5">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#87CEEB]/35 text-[#0E1E25]">
+                      {upd.tag}
+                    </span>
+                    <h3 className="font-serif-display text-lg font-bold text-[#0E1E25]">
+                      {upd.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      {upd.excerpt}
+                    </p>
+                  </div>
+                  <Link
+                    to={upd.link}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#2835D6] hover:underline"
+                  >
+                    <span>{upd.ctaLabel}</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION H: WHY CHOOSE GRADSAIL GLOBAL & CORE SERVICES */}
-      <section className="py-20 lg:py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          {/* Why Choose Us Grid */}
-          <div>
-            <div className="max-w-3xl space-y-3 mb-12">
-              <p className="text-xs font-semibold text-sky-700 tracking-wide">
-                WHY CHOOSE GRADSAIL GLOBAL
+      {/* 11. FREE ELIGIBILITY ASSESSMENT (LIGHT SURFACE) + 8-PILLAR WHY CHOOSE GRADSAIL */}
+      <section
+        id="eligibility-assessment"
+        className="py-16 lg:py-24 bg-[#F8F8F6] text-[#0E1E25] border-t border-slate-200"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          <div className="max-w-3xl space-y-3">
+            <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-[#D8F48C] text-[#0E1E25] uppercase tracking-wider">
+              Free Eligibility Assessment
+            </span>
+            <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#0E1E25]">
+              Evaluate Your Study Abroad Profile Today
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Share your current qualification, target destination, intended subject, and intake preference to receive a tailored shortlist and next-step checklist from Gradsail Global.
+            </p>
+          </div>
+
+          <EligibilityForm />
+
+          {/* 8-Pillar Why Choose Gradsail Global */}
+          <div className="pt-8 border-t border-slate-200 space-y-8">
+            <div className="space-y-2">
+              <p className="text-xs font-bold text-[#2835D6] tracking-wider uppercase">
+                Why Choose Gradsail Global
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
-                Comprehensive Support Across Every Stage of Your Journey
-              </h2>
-              <p className="text-base text-slate-600">
-                From initial course shortlisting and SOP refinement to German Blocked Accounts, MEA Apostille, language coaching, and student accommodation.
-              </p>
+              <h3 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#0E1E25]">
+                Eight Pillars of Student-Centric Overseas Advisory
+              </h3>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {WHY_CHOOSE_ITEMS.map((item) => (
                 <div
                   key={item.number}
-                  className="p-6 rounded-2xl bg-slate-50/70 border border-slate-200 space-y-2.5"
+                  className="bg-white border border-slate-200 rounded-2xl p-5 space-y-2.5 shadow-2xs"
                 >
-                  <span className="font-mono text-xs font-semibold text-sky-700">
+                  <span className="font-mono text-xs font-bold text-[#2835D6]">
                     {item.number}
                   </span>
-                  <h3 className="font-display text-base font-bold text-slate-900">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    {item.description}
-                  </p>
+                  <h4 className="text-base font-bold text-[#0E1E25]">{item.title}</h4>
+                  <p className="text-xs text-slate-600 leading-relaxed">{item.description}</p>
                 </div>
               ))}
             </div>
           </div>
-
-          {/* 6 Detailed Service Offerings Directory */}
-          <div className="pt-8 border-t border-slate-200">
-            <div className="max-w-3xl space-y-2 mb-10">
-              <p className="text-xs font-semibold text-sky-700 tracking-wide">
-                SIX SPECIALIZED ADVISORY VERTICALS
-              </p>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                Explore Our Dedicated Student Services
-              </h3>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {SERVICES.map((svc) => (
-                <Link
-                  key={svc.slug}
-                  to={`/services/${svc.slug}`}
-                  className="group p-6 rounded-2xl bg-white border border-slate-200 hover:border-sky-400 transition-colors flex flex-col justify-between space-y-4"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-slate-200 bg-sky-50/70 text-sky-700 group-hover:bg-sky-700 group-hover:border-sky-700 group-hover:text-white transition-colors">
-                        <ServiceIcon slug={svc.slug} className="w-5 h-5" strokeWidth={1.75} />
-                      </span>
-                      <span className="font-mono text-xs font-semibold text-sky-700">
-                        SERVICE {svc.number}
-                      </span>
-                    </div>
-                    <h4 className="font-display text-lg font-bold text-slate-900 group-hover:text-sky-700 transition-colors">
-                      {svc.title}
-                    </h4>
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      {svc.blueprintSummary}
-                    </p>
-                    {svc.blueprintSecondary && (
-                      <p className="text-xs text-slate-500 leading-relaxed">
-                        {svc.blueprintSecondary}
-                      </p>
-                    )}
-                  </div>
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-sky-700">
-                    <span>Explore Service Details</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" strokeWidth={1.75} />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* SECTION I: FINAL CALL TO ACTION */}
-      <section className="relative py-20 lg:py-24 bg-gradient-to-br from-slate-950 via-sky-950 to-sky-900 text-white overflow-hidden">
-        {/* Restrained Sailing Wave Decorative SVG */}
-        <svg
-          viewBox="0 0 1440 320"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="absolute bottom-0 left-0 w-full h-36 opacity-15 pointer-events-none"
-          aria-hidden="true"
-        >
-          <path
-            d="M0 192C320 96 640 288 960 160C1200 64 1340 144 1440 128V320H0V192Z"
-            fill="#38bdf8"
-          />
-        </svg>
-
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <p className="text-xs font-semibold tracking-widest text-sky-300">
-            SAIL TOWARDS YOUR GLOBAL DEGREE
+      {/* 12. SIGNATURE #D8F48C LIME CTA BANNER */}
+      <section className="py-16 bg-[#D8F48C] text-[#0E1E25]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#0E1E25]/80">
+            Ready to Sail Towards Your Global Degree?
           </p>
-          <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
-            Your Global Future Starts with One Conversation
+          <h2 className="font-serif-display text-3xl sm:text-5xl font-bold tracking-tight">
+            Start Your Global University Journey With Honest Guidance
           </h2>
-          <p className="text-base sm:text-lg text-sky-100/90 max-w-2xl mx-auto">
-            Get personalized guidance for your study abroad journey.
+          <p className="text-sm sm:text-base text-[#0E1E25]/85 max-w-2xl mx-auto">
+            Book a free 1-on-1 counseling consultation or browse pathways across the UK, Australia, Germany, Dubai (UAE), France, and South Korea.
           </p>
-
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <button
               type="button"
-              onClick={() => onOpenCounseling(undefined, 'Homepage Final CTA')}
-              className="inline-flex items-center gap-2 px-7 py-4 text-sm font-semibold text-slate-950 bg-sky-400 hover:bg-sky-300 active:bg-sky-200 rounded-xl shadow-sm transition-colors whitespace-nowrap cursor-pointer"
+              onClick={() => onOpenCounseling({ source: 'Bottom Lime Banner CTA' })}
+              className="inline-flex items-center gap-1.5 px-7 py-3.5 text-sm font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full shadow-md transition-colors cursor-pointer"
             >
-              <CalendarCheck className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
-              <span>Book Your Free Counseling Session</span>
-              <ArrowRight className="w-4 h-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+              <span>Book Free Consultation</span>
+              <ChevronRight className="w-4 h-4 stroke-[2.5]" />
             </button>
-            <button
-              type="button"
-              onClick={scrollToDestinations}
-              className="inline-flex items-center gap-2 px-7 py-4 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 active:bg-white/20 border border-white/25 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+            <Link
+              to="/course-finder"
+              className="inline-flex items-center gap-1.5 px-7 py-3.5 text-sm font-bold text-[#0E1E25] bg-white hover:bg-[#F8F8F6] rounded-full border border-[#0E1E25]/15 transition-colors"
             >
-              <Compass className="w-4 h-4 text-sky-300 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Explore Destinations</span>
-            </button>
+              <span>Open Course Finder</span>
+              <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+            </Link>
           </div>
         </div>
       </section>

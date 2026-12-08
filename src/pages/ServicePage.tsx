@@ -94,33 +94,33 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
       />
 
       {/* Service Hero Section */}
-      <section className="bg-slate-950 text-white py-14 lg:py-20 border-b border-slate-800">
+      <section className="bg-white text-[#0E1E25] py-14 lg:py-20 border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-5">
-            <div className="flex items-center gap-2 text-xs text-sky-300 font-medium">
+            <div className="flex items-center gap-2 text-xs text-[#2835D6] font-semibold">
               <Link to="/" className="hover:underline">
                 Home
               </Link>
               <span aria-hidden="true">/</span>
               <span>Services</span>
               <span aria-hidden="true">/</span>
-              <span className="text-white font-semibold">{service.navTitle}</span>
+              <span className="text-[#0E1E25] font-semibold">{service.navTitle}</span>
             </div>
 
-            <p className="font-mono text-xs font-semibold text-sky-400 tracking-wider">
+            <p className="font-mono text-xs font-bold text-[#2835D6] tracking-wider">
               ADVISORY SERVICE {service.number} OF 06
             </p>
 
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+            <h1 className="font-serif-display text-3xl sm:text-5xl font-bold tracking-tight text-[#0E1E25]">
               {service.title}
             </h1>
 
-            <p className="text-base sm:text-lg text-sky-100 leading-relaxed font-medium">
+            <p className="text-base sm:text-lg text-[#0E1E25] leading-relaxed font-semibold">
               {service.blueprintSummary}
             </p>
 
             {service.blueprintSecondary && (
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
                 {service.blueprintSecondary}
               </p>
             )}
@@ -129,13 +129,13 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
               <button
                 type="button"
                 onClick={() => onOpenCounseling(undefined, `Service Page Hero: ${service.title}`)}
-                className="px-6 py-3.5 text-sm font-semibold text-slate-950 bg-sky-400 hover:bg-sky-300 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                className="px-6 py-3.5 text-sm font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full transition-colors whitespace-nowrap cursor-pointer"
               >
-                Book Free Counseling
+                Book Free Consultation &gt;
               </button>
               <a
                 href="#service-checklist"
-                className="px-6 py-3.5 text-sm font-semibold text-white bg-white/10 hover:bg-white/15 border border-white/20 rounded-xl transition-colors whitespace-nowrap"
+                className="px-6 py-3.5 text-sm font-bold text-[#0E1E25] bg-[#F8F8F6] hover:bg-slate-100 border border-slate-300 rounded-full transition-colors whitespace-nowrap"
               >
                 View Preparation Checklist
               </a>
@@ -146,8 +146,8 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
 
       {/* Regulatory / Transparency Notice if applicable */}
       {service.regulatoryDisclaimer && (
-        <div className="bg-sky-50 border-b border-sky-200/80 py-3.5 px-4">
-          <div className="max-w-7xl mx-auto text-xs text-slate-700 leading-relaxed">
+        <div className="bg-[#D8F48C]/30 border-b border-[#0E1E25]/15 py-3.5 px-4">
+          <div className="max-w-7xl mx-auto text-xs text-[#0E1E25] leading-relaxed">
             {service.regulatoryDisclaimer}
           </div>
         </div>
@@ -157,10 +157,10 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
       <section className="py-16 lg:py-20 bg-white border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-3xl space-y-3">
-            <p className="text-xs font-semibold text-sky-700 tracking-wide">
+            <p className="text-xs font-bold text-[#2835D6] tracking-wide">
               SERVICE OVERVIEW
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#0E1E25]">
               How Gradsail Global Supports Your {service.title}
             </h2>
             <p className="text-base text-slate-600 leading-relaxed">
@@ -172,12 +172,12 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
             {service.highlights.map((hl, idx) => (
               <div
                 key={idx}
-                className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5"
+                className="p-6 rounded-2xl bg-[#F8F8F6] border border-slate-200 space-y-2.5"
               >
-                <span className="font-mono text-xs font-semibold text-sky-700">
+                <span className="font-mono text-xs font-bold text-[#2835D6]">
                   0{idx + 1}. FOCUS AREA
                 </span>
-                <h3 className="font-display text-lg font-bold text-slate-900">
+                <h3 className="font-serif-display text-lg font-bold text-[#0E1E25]">
                   {hl.title}
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
@@ -191,14 +191,14 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
 
       {/* Special Section for Service 5: Language Coaching Hub Learning Pathways (IELTS, PTE, German A1–B2) */}
       {isLanguageHub && (
-        <section className="py-16 lg:py-20 bg-slate-50 border-b border-slate-200/80">
+        <section className="py-16 lg:py-20 bg-[#F8F8F6] border-b border-slate-200/80">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
             <div className="max-w-3xl space-y-3">
-              <p className="text-xs font-semibold text-sky-700 tracking-wide">
+              <p className="text-xs font-bold text-[#2835D6] tracking-wide">
                 STRUCTURED LEARNING PATHWAYS
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
-                IELTS, PTE & German (A1 through B2) Modules
+              <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#0E1E25]">
+                IELTS, PTE &amp; German (A1 through B2) Modules
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
                 Select a proficiency track below to view covered skills and request current batch and diagnostic assessment details.
@@ -213,10 +213,10 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span className="font-mono font-semibold text-sky-700">{track.code}</span>
+                      <span className="font-mono font-bold text-[#2835D6]">{track.code}</span>
                       <span>{track.durationNote}</span>
                     </div>
-                    <h3 className="font-display text-lg font-bold text-slate-900">
+                    <h3 className="font-serif-display text-lg font-bold text-[#0E1E25]">
                       {track.title}
                     </h3>
                     <p className="text-xs text-slate-600 leading-relaxed">
@@ -227,7 +227,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                       <ul className="space-y-1 text-xs text-slate-600">
                         {track.modules.map((m, i) => (
                           <li key={i} className="flex items-start gap-2">
-                            <span className="text-sky-700 font-bold">•</span>
+                            <span className="text-[#2835D6] font-bold">•</span>
                             <span>{m}</span>
                           </li>
                         ))}
@@ -239,7 +239,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                     <a
                       href="#language-inquiry-form"
                       onClick={() => setLangTrack(track.title)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:text-sky-800"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2835D6] hover:underline"
                     >
                       <span>Inquire About {track.code} Track</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -253,9 +253,9 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
             <div id="language-inquiry-form" className="max-w-3xl mx-auto pt-4">
               <div className="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 space-y-5">
                 <div>
-                  <p className="text-xs font-semibold text-sky-700">LANGUAGE COACHING DESK</p>
-                  <h3 className="font-display text-xl font-bold text-slate-900 mt-1">
-                    Language & Test Prep Module Inquiry Form
+                  <p className="text-xs font-bold text-[#2835D6]">LANGUAGE COACHING DESK</p>
+                  <h3 className="font-serif-display text-xl font-bold text-[#0E1E25] mt-1">
+                    Language &amp; Test Prep Module Inquiry Form
                   </h3>
                   <p className="text-xs text-slate-600 mt-1">
                     Request diagnostic evaluation details for IELTS, PTE, or German A1–B2.
@@ -264,7 +264,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
 
                 {langSuccess ? (
                   <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
-                    <div className="flex items-center gap-2 text-emerald-900 font-display font-bold">
+                    <div className="flex items-center gap-2 text-emerald-900 font-serif-display font-bold">
                       <CheckCircle2 className="w-5 h-5 text-emerald-600" />
                       <span>Language Inquiry Registered ({langSuccess.referenceId})</span>
                     </div>
@@ -274,7 +274,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                     <button
                       type="button"
                       onClick={() => setLangSuccess(null)}
-                      className="text-xs font-semibold text-sky-700 underline cursor-pointer"
+                      className="text-xs font-semibold text-[#2835D6] underline cursor-pointer"
                     >
                       Inquire about another module
                     </button>
@@ -290,7 +290,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
                         <label className="block text-xs font-semibold text-slate-800 mb-1">
-                          Full Name <span className="text-rose-600">*</span>
+                          Full Name <span className="text-[#E31B23]">*</span>
                         </label>
                         <input
                           type="text"
@@ -298,12 +298,12 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                           value={langName}
                           onChange={(e) => setLangName(e.target.value)}
                           placeholder="Full name"
-                          className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:border-sky-600"
+                          className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:border-[#2835D6]"
                         />
                       </div>
                       <div>
                         <label className="block text-xs font-semibold text-slate-800 mb-1">
-                          Email Address <span className="text-rose-600">*</span>
+                          Email Address <span className="text-[#E31B23]">*</span>
                         </label>
                         <input
                           type="email"
@@ -311,12 +311,12 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                           value={langEmail}
                           onChange={(e) => setLangEmail(e.target.value)}
                           placeholder="you@example.com"
-                          className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:border-sky-600"
+                          className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:border-[#2835D6]"
                         />
                       </div>
                       <div>
                         <label className="block text-xs font-semibold text-slate-800 mb-1">
-                          Phone / WhatsApp <span className="text-rose-600">*</span>
+                          Phone / WhatsApp <span className="text-[#E31B23]">*</span>
                         </label>
                         <input
                           type="tel"
@@ -324,7 +324,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                           value={langPhone}
                           onChange={(e) => setLangPhone(e.target.value)}
                           placeholder="+91 98765 43210"
-                          className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:border-sky-600"
+                          className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 outline-none focus:border-[#2835D6]"
                         />
                       </div>
                     </div>
@@ -332,12 +332,12 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-semibold text-slate-800 mb-1">
-                          Select Module / Exam Track <span className="text-rose-600">*</span>
+                          Select Module / Exam Track <span className="text-[#E31B23]">*</span>
                         </label>
                         <select
                           value={langTrack}
                           onChange={(e) => setLangTrack(e.target.value)}
-                          className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-600"
+                          className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-[#2835D6]"
                         >
                           {LANGUAGE_PATHWAYS.map((p) => (
                             <option key={p.code} value={p.title}>
@@ -353,7 +353,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                         <select
                           value={langProficiency}
                           onChange={(e) => setLangProficiency(e.target.value)}
-                          className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-600"
+                          className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-[#2835D6]"
                         >
                           <option value="Beginner / Unassessed">Beginner / Unassessed</option>
                           <option value="Completed A1 (For German)">Completed German A1</option>
@@ -370,11 +370,11 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                           type="checkbox"
                           checked={langConsent}
                           onChange={(e) => setLangConsent(e.target.checked)}
-                          className="mt-0.5 w-4 h-4 rounded border-slate-300 text-sky-700"
+                          className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#2835D6]"
                         />
                         <span>
                           I agree to be contacted regarding language coaching in accordance with the{' '}
-                          <Link to="/privacy-policy" className="text-sky-700 underline">
+                          <Link to="/privacy-policy" className="text-[#2835D6] underline">
                             Privacy Policy
                           </Link>
                           .
@@ -383,9 +383,9 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                       <button
                         type="submit"
                         disabled={langSubmitting}
-                        className="px-5 py-2.5 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg whitespace-nowrap cursor-pointer"
+                        className="px-6 py-2.5 text-xs font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] disabled:opacity-60 rounded-full whitespace-nowrap cursor-pointer transition-colors"
                       >
-                        {langSubmitting ? 'Submitting...' : 'Submit Language Inquiry'}
+                        {langSubmitting ? 'Submitting...' : 'Submit Language Inquiry >'}
                       </button>
                     </div>
                   </form>
@@ -397,13 +397,13 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
       )}
 
       {/* How the Service Works (4 Steps) */}
-      <section className="py-16 lg:py-20 bg-slate-50 border-b border-slate-200/80">
+      <section className="py-16 lg:py-20 bg-[#F8F8F6] border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-semibold text-sky-700 tracking-wide">
+            <p className="text-xs font-bold text-[#2835D6] tracking-wide">
               PROCESS WORKFLOW
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+            <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#0E1E25]">
               How {service.title} Works
             </h2>
           </div>
@@ -414,10 +414,10 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                 key={step.stepNumber}
                 className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3"
               >
-                <span className="font-mono text-xs font-bold text-sky-700">
+                <span className="font-mono text-xs font-bold text-[#2835D6]">
                   STAGE {step.stepNumber}
                 </span>
-                <h3 className="font-display text-lg font-bold text-slate-900">
+                <h3 className="font-serif-display text-lg font-bold text-[#0E1E25]">
                   {step.title}
                 </h3>
                 <p className="text-sm text-slate-600 leading-relaxed">
@@ -434,19 +434,19 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Student Requirements */}
           <div className="lg:col-span-5 space-y-4">
-            <p className="text-xs font-semibold text-sky-700 tracking-wide">
+            <p className="text-xs font-bold text-[#2835D6] tracking-wide">
               WHAT YOU NEED TO PREPARE
             </p>
-            <h2 className="font-display text-2xl font-bold text-slate-900">
+            <h2 className="font-serif-display text-2xl font-bold text-[#0E1E25]">
               Student Requirements
             </h2>
             <ul className="space-y-3 pt-2">
               {service.studentRequirements.map((req, idx) => (
                 <li
                   key={idx}
-                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 flex items-start gap-3"
+                  className="p-4 rounded-xl bg-[#F8F8F6] border border-slate-200 text-sm text-slate-700 flex items-start gap-3"
                 >
-                  <Check className="w-4 h-4 text-sky-700 shrink-0 mt-1" />
+                  <Check className="w-4 h-4 text-[#2835D6] shrink-0 mt-1" />
                   <span>{req}</span>
                 </li>
               ))}
@@ -457,10 +457,10 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
           <div className="lg:col-span-7 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold text-sky-700 tracking-wide">
+                <p className="text-xs font-bold text-[#2835D6] tracking-wide">
                   INTERACTIVE READINESS AUDIT
                 </p>
-                <h2 className="font-display text-2xl font-bold text-slate-900">
+                <h2 className="font-serif-display text-2xl font-bold text-[#0E1E25]">
                   {service.checklistTitle}
                 </h2>
               </div>
@@ -477,7 +477,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                     key={idx}
                     className={`flex items-start gap-3 p-4 rounded-xl border transition-colors cursor-pointer ${
                       isDone
-                        ? 'bg-sky-50/70 border-sky-200 text-slate-900'
+                        ? 'bg-[#D8F48C]/30 border-[#0E1E25]/25 text-[#0E1E25]'
                         : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
@@ -485,7 +485,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                       type="checkbox"
                       checked={isDone}
                       onChange={() => toggleCheck(idx)}
-                      className="mt-0.5 w-4 h-4 rounded border-slate-300 text-sky-700 focus:ring-sky-600"
+                      className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#2835D6] focus:ring-[#2835D6]"
                     />
                     <span className={`text-sm ${isDone ? 'line-through text-slate-500' : ''}`}>
                       {item}
@@ -499,14 +499,14 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
       </section>
 
       {/* Frequently Asked Questions & Other Services Navigation */}
-      <section className="py-16 lg:py-20 bg-slate-50 border-b border-slate-200/80">
+      <section className="py-16 lg:py-20 bg-[#F8F8F6] border-b border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-7 space-y-6">
             <div>
-              <p className="text-xs font-semibold text-sky-700 tracking-wide">
+              <p className="text-xs font-bold text-[#2835D6] tracking-wide">
                 FREQUENTLY ASKED QUESTIONS
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
+              <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#0E1E25] mt-1">
                 Common Questions About {service.title}
               </h2>
             </div>
@@ -525,12 +525,12 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                       aria-expanded={isOpen}
                       className="w-full p-5 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors cursor-pointer"
                     >
-                      <span className="font-display font-bold text-slate-900 text-sm sm:text-base">
+                      <span className="font-display font-bold text-[#0E1E25] text-sm sm:text-base">
                         {faq.question}
                       </span>
                       <ChevronDown
                         className={`w-5 h-5 text-slate-500 shrink-0 transition-transform ${
-                          isOpen ? 'rotate-180 text-sky-700' : ''
+                          isOpen ? 'rotate-180 text-[#2835D6]' : ''
                         }`}
                       />
                     </button>
@@ -546,10 +546,10 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
           </div>
 
           <div className="lg:col-span-5 space-y-4">
-            <p className="text-xs font-semibold text-sky-700 tracking-wide">
+            <p className="text-xs font-bold text-[#2835D6] tracking-wide">
               COMPLETE SERVICE ECOSYSTEM
             </p>
-            <h3 className="font-display text-xl font-bold text-slate-900">
+            <h3 className="font-serif-display text-xl font-bold text-[#0E1E25]">
               Explore All Six Gradsail Services
             </h3>
             <div className="space-y-2.5">
@@ -559,8 +559,8 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
                   to={`/services/${s.slug}`}
                   className={`p-4 rounded-xl border flex items-center justify-between transition-colors ${
                     s.slug === service.slug
-                      ? 'bg-sky-700 text-white border-sky-700 font-semibold'
-                      : 'bg-white text-slate-800 border-slate-200 hover:border-sky-300'
+                      ? 'bg-[#2835D6] text-white border-[#2835D6] font-bold'
+                      : 'bg-white text-[#0E1E25] border-slate-200 hover:border-[#2835D6]/40'
                   }`}
                 >
                   <span className="text-sm">

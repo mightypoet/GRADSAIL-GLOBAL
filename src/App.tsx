@@ -9,6 +9,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CounselingModal } from './components/CounselingModal';
 import { HomePage } from './pages/HomePage';
+import { CourseFinderPage } from './pages/CourseFinderPage';
 import { DestinationPage } from './pages/DestinationPage';
 import { ServicePage } from './pages/ServicePage';
 import { ScholarshipsPage } from './pages/ScholarshipsPage';
@@ -19,14 +20,35 @@ import { FaqPage } from './pages/FaqPage';
 import { PrivacyPolicyPage, TermsPage } from './pages/LegalPages';
 import { NotFoundPage } from './pages/NotFoundPage';
 
+export interface CounselingOpenOptions {
+  defaultCountry?: string;
+  defaultLevel?: string;
+  defaultSubject?: string;
+  source?: string;
+}
+
 export default function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalDefaultCountry, setModalDefaultCountry] = useState<string>('');
-  const [modalSource, setModalSource] = useState<string>('Site-Wide Counseling Pop-up');
+  const [modalDefaultLevel, setModalDefaultLevel] = useState<string>('');
+  const [modalDefaultSubject, setModalDefaultSubject] = useState<string>('');
+  const [modalSource, setModalSource] = useState<string>('Site-Wide Counseling Drawer');
 
-  const handleOpenCounseling = (defaultCountry?: string, source?: string) => {
-    setModalDefaultCountry(defaultCountry || '');
-    setModalSource(source || 'Site-Wide Counseling CTA');
+  const handleOpenCounseling = (
+    arg1?: string | CounselingOpenOptions,
+    arg2?: string
+  ) => {
+    if (arg1 && typeof arg1 === 'object') {
+      setModalDefaultCountry(arg1.defaultCountry || '');
+      setModalDefaultLevel(arg1.defaultLevel || '');
+      setModalDefaultSubject(arg1.defaultSubject || '');
+      setModalSource(arg1.source || 'Site-Wide Counseling CTA');
+    } else {
+      setModalDefaultCountry(arg1 || '');
+      setModalDefaultLevel('');
+      setModalDefaultSubject('');
+      setModalSource(arg2 || 'Site-Wide Counseling CTA');
+    }
     setModalOpen(true);
   };
 
@@ -39,11 +61,11 @@ export default function App() {
     }
   };
 
-  // Polite dwell-time + scroll-intent trigger (>= 28 seconds + user scroll interaction, once per session)
+  // Polite dwell-time + scroll-intent trigger (>= 30 seconds + scroll engagement, once per session)
   useEffect(() => {
     let hasScrolled = false;
     const onScroll = () => {
-      if (window.scrollY > 320) {
+      if (window.scrollY > 420) {
         hasScrolled = true;
       }
     };
@@ -60,7 +82,7 @@ export default function App() {
       } catch {
         // ignore storage errors
       }
-    }, 28000);
+    }, 30000);
 
     return () => {
       window.removeEventListener('scroll', onScroll);
@@ -70,12 +92,16 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen flex flex-col bg-white text-slate-900">
+      <div className="min-h-screen flex flex-col bg-white text-[#0E1E25]">
         <Navbar onOpenCounseling={handleOpenCounseling} />
 
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<HomePage onOpenCounseling={handleOpenCounseling} />} />
+            <Route
+              path="/course-finder"
+              element={<CourseFinderPage onOpenCounseling={handleOpenCounseling} />}
+            />
             <Route
               path="/destinations/:slug"
               element={<DestinationPage onOpenCounseling={handleOpenCounseling} />}
@@ -108,6 +134,8 @@ export default function App() {
           isOpen={modalOpen}
           onClose={handleCloseCounseling}
           defaultCountry={modalDefaultCountry}
+          defaultLevel={modalDefaultLevel}
+          defaultSubject={modalDefaultSubject}
           sourcePage={modalSource}
         />
       </div>

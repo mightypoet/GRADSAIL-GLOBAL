@@ -72,6 +72,7 @@ async function startServer() {
     const baseUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
     const routes = [
       '/',
+      '/course-finder',
       '/destinations/united-kingdom',
       '/destinations/australia',
       '/destinations/germany',
@@ -181,15 +182,45 @@ ${routes
     });
   });
 
-  // API: Counseling Booking (Modal, Destination Page, or Service Page)
+  // API: Counseling Booking (Drawer, Destination Page, Course Finder, or Service Page)
   app.post('/api/counseling', (req, res) => {
-    const { fullName, phone, email, targetCountry, preferredService, studyIntake, notes, privacyConsent, sourcePage } =
-      req.body || {};
+    const {
+      fullName,
+      firstName,
+      lastName,
+      countryCode,
+      phone,
+      email,
+      targetCountry,
+      additionalCountries,
+      preferredService,
+      studyIntake,
+      preferredIntake,
+      studyLevel,
+      preferredSubject,
+      notes,
+      privacyConsent,
+      sourcePage,
+    } = req.body || {};
 
-    if (!fullName || typeof fullName !== 'string' || fullName.trim().length < 2) {
+    const resolvedName =
+      typeof fullName === 'string' && fullName.trim().length >= 2
+        ? fullName.trim()
+        : [firstName, lastName]
+            .filter((part) => typeof part === 'string' && part.trim().length > 0)
+            .map((part) => String(part).trim())
+            .join(' ');
+
+    const rawPhone = typeof phone === 'string' ? phone.trim() : '';
+    const resolvedPhone =
+      countryCode && rawPhone && !rawPhone.startsWith('+')
+        ? `${String(countryCode).trim()} ${rawPhone}`
+        : rawPhone;
+
+    if (!resolvedName || resolvedName.length < 2) {
       return res.status(400).json({ error: 'Please enter your full name.' });
     }
-    if (!phone || typeof phone !== 'string' || !PHONE_REGEX.test(phone.trim())) {
+    if (!resolvedPhone || !PHONE_REGEX.test(resolvedPhone)) {
       return res.status(400).json({ error: 'Please enter a valid phone or WhatsApp number.' });
     }
     if (!email || typeof email !== 'string' || !EMAIL_REGEX.test(email.trim())) {
@@ -202,13 +233,23 @@ ${routes
       return res.status(400).json({ error: 'Please agree to the privacy policy before submitting.' });
     }
 
+    const resolvedIntake = preferredIntake || studyIntake || 'Flexible / Next Available';
+    const extraCountries = Array.isArray(additionalCountries)
+      ? additionalCountries.filter((c) => typeof c === 'string' && c.trim().length > 0)
+      : [];
+
     const record = saveSubmission('counseling', 'GS-COUNSEL', {
-      fullName: fullName.trim(),
-      phone: phone.trim(),
+      fullName: resolvedName,
+      firstName: typeof firstName === 'string' ? firstName.trim() : '',
+      lastName: typeof lastName === 'string' ? lastName.trim() : '',
+      phone: resolvedPhone,
       email: email.trim(),
       targetCountry,
+      additionalCountries: extraCountries,
       preferredService: preferredService || 'General Study Abroad Counseling',
-      studyIntake: studyIntake || 'Flexible / Next Available',
+      studyIntake: resolvedIntake,
+      studyLevel: studyLevel || 'Not specified',
+      preferredSubject: preferredSubject ? String(preferredSubject).trim() : '',
       notes: notes ? String(notes).trim() : '',
       sourcePage: sourcePage || 'Site-Wide Counseling Form',
       privacyConsent: Boolean(privacyConsent),
@@ -219,9 +260,11 @@ ${routes
       referenceId: record.id,
       submittedAt: record.createdAt,
       summary: {
-        fullName: fullName.trim(),
+        fullName: resolvedName,
         targetCountry,
         preferredService: preferredService || 'General Study Abroad Counseling',
+        studyIntake: resolvedIntake,
+        studyLevel: studyLevel || 'Not specified',
       },
     });
   });

@@ -250,9 +250,9 @@ export const InlineCounselingForm: React.FC<InlineCounselingFormProps> = ({
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-3 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-6 py-3 text-sm font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] disabled:opacity-60 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {submitting ? 'Submitting...' : 'Book Free Counseling'}
+              {submitting ? 'Submitting...' : 'Book Free Consultation >'}
             </button>
           </div>
         </form>

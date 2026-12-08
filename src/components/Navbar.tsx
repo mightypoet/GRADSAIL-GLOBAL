@@ -1,49 +1,80 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import {
-  ChevronDown,
-  Menu,
-  X,
-  ArrowRight,
-  Home,
-  Globe,
-  Compass,
-  Award,
-  BookOpen,
-  Users,
-  CalendarCheck,
-  HelpCircle,
-  Mail,
-} from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ChevronDown, ChevronRight, Menu, X, Search, ArrowRight } from 'lucide-react';
 import { DESTINATIONS, SERVICES, SITE_CONFIG } from '../data/siteContent';
-import { CountryIcon, ServiceIcon } from './StrokedIcons';
+import { CountryFlag } from './CountryFlagBadge';
+import headerLogoImg from '../assets/images/regenerated_image_1796761871917.jpg';
+import type { CounselingOpenOptions } from '../App';
 
 interface NavbarProps {
-  onOpenCounseling: (defaultCountry?: string, source?: string) => void;
+  onOpenCounseling: (arg1?: string | CounselingOpenOptions, arg2?: string) => void;
 }
 
+const DESTINATION_GROUPS = [
+  {
+    region: 'Europe',
+    slugs: ['united-kingdom', 'germany', 'france'],
+  },
+  {
+    region: 'Asia-Pacific',
+    slugs: ['australia', 'south-korea'],
+  },
+  {
+    region: 'Middle East',
+    slugs: ['dubai-uae'],
+  },
+];
+
+const CORE_ADVISORY_SLUGS = [
+  'admissions-university-selection',
+  'visa-guidance-preparation',
+  'language-coaching-hub',
+];
+
+const STUDENT_ESSENTIALS_SLUGS = [
+  'forex-blocked-account-assistance',
+  'apostille-legal-attestation',
+  'pre-departure-accommodation',
+];
+
 export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
-  const [openDropdown, setOpenDropdown] = useState<'destinations' | 'services' | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<
+    'destinations' | 'services' | 'resources' | 'about' | null
+  >(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileSection, setMobileSection] = useState<'destinations' | 'services' | null>(null);
+  const [mobileSection, setMobileSection] = useState<string | null>(null);
+  const [quickSearchOpen, setQuickSearchOpen] = useState(false);
+  const [quickSearchQuery, setQuickSearchQuery] = useState('');
   const [logoError, setLogoError] = useState(false);
+
   const navRef = useRef<HTMLElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     setOpenDropdown(null);
     setMobileMenuOpen(false);
+    setQuickSearchOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (quickSearchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 40);
+    }
+  }, [quickSearchOpen]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (navRef.current && !navRef.current.contains(e.target as Node)) {
         setOpenDropdown(null);
+        setQuickSearchOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setOpenDropdown(null);
+        setQuickSearchOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -58,56 +89,52 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
   const isActive = (path: string) => location.pathname === path;
   const isDestinationsActive = location.pathname.startsWith('/destinations');
   const isServicesActive = location.pathname.startsWith('/services');
+  const isResourcesActive =
+    location.pathname === '/resources' ||
+    location.pathname === '/scholarships' ||
+    location.pathname === '/faq';
+  const isAboutActive = location.pathname === '/about' || location.pathname === '/contact';
+
+  const handleQuickSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = quickSearchQuery.trim();
+    setQuickSearchOpen(false);
+    navigate(q ? `/course-finder?q=${encodeURIComponent(q)}` : '/course-finder');
+  };
 
   return (
     <header
       ref={navRef}
-      className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 transition-colors"
+      className="sticky top-0 z-40 w-full bg-[#D8F48C] border-b border-[#0E1E25]/10 transition-colors"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-6 xl:gap-8">
-        {/* Zone 1: Brand Logo & Wordmark */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between gap-4 xl:gap-6">
+        {/* Left: Gradsail Global Logo Mark */}
         <Link
           to="/"
-          className="flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 rounded-lg"
+          className="flex items-center shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2835D6]"
           aria-label="Gradsail Global Home"
         >
           {!logoError ? (
             <img
-              src={SITE_CONFIG.logoUrl}
-              alt="Gradsail Global — Sail Towards Your Global Degree"
+              src={headerLogoImg}
+              alt="Gradsail Global"
               referrerPolicy="no-referrer"
               onError={() => setLogoError(true)}
-              className="h-11 md:h-13 w-auto object-contain"
+              className="h-11 md:h-12 w-auto object-contain"
             />
           ) : (
-            <span className="font-display text-xl font-extrabold tracking-tight text-slate-900">
+            <span className="font-display text-lg font-extrabold tracking-tight text-[#0E1E25]">
               GRADSAIL GLOBAL
             </span>
           )}
         </Link>
 
-        {/* Zone 2: Primary Desktop Navigation Menubar with Stroked Icons */}
+        {/* Center: StudyIn-Style Clean Navigation Mega-Menu */}
         <nav
-          className="hidden lg:flex items-center gap-1 xl:gap-2 text-sm font-medium text-slate-700"
+          className="hidden lg:flex items-center gap-1 xl:gap-2 text-sm font-semibold text-[#0E1E25]"
           aria-label="Main Navigation"
         >
-          <Link
-            to="/"
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
-              isActive('/')
-                ? 'bg-sky-50 text-sky-700 font-semibold ring-1 ring-inset ring-sky-200'
-                : 'hover:bg-slate-50 hover:text-sky-700'
-            }`}
-          >
-            <Home
-              className={`w-4 h-4 shrink-0 ${isActive('/') ? 'text-sky-700' : 'text-slate-400'}`}
-              strokeWidth={isActive('/') ? 2.1 : 1.75}
-              aria-hidden="true"
-            />
-            <span>Home</span>
-          </Link>
-
-          {/* Destinations Dropdown */}
+          {/* Destinations Grouped Mega-Dropdown */}
           <div
             className="relative"
             onMouseEnter={() => setOpenDropdown('destinations')}
@@ -115,105 +142,88 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
           >
             <button
               type="button"
-              onClick={() => setOpenDropdown(openDropdown === 'destinations' ? null : 'destinations')}
+              onClick={() =>
+                setOpenDropdown(openDropdown === 'destinations' ? null : 'destinations')
+              }
               aria-expanded={openDropdown === 'destinations'}
               aria-haspopup="true"
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
+              className={`inline-flex items-center gap-1 px-3 py-2 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isDestinationsActive || openDropdown === 'destinations'
-                  ? 'bg-sky-50 text-sky-700 font-semibold ring-1 ring-inset ring-sky-200'
-                  : 'hover:bg-slate-50 hover:text-sky-700'
+                  ? 'bg-white text-[#2835D6] shadow-2xs'
+                  : 'hover:bg-[#0E1E25]/10'
               }`}
             >
-              <Globe
-                className={`w-4 h-4 shrink-0 ${
-                  isDestinationsActive || openDropdown === 'destinations'
-                    ? 'text-sky-700'
-                    : 'text-slate-400'
-                }`}
-                strokeWidth={isDestinationsActive || openDropdown === 'destinations' ? 2.1 : 1.75}
-                aria-hidden="true"
-              />
               <span>Destinations</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                  openDropdown === 'destinations'
-                    ? 'rotate-180 text-sky-700'
-                    : isDestinationsActive
-                      ? 'text-sky-700'
-                      : 'text-slate-400'
+                  openDropdown === 'destinations' ? 'rotate-180' : ''
                 }`}
-                strokeWidth={1.75}
-                aria-hidden="true"
               />
             </button>
 
             {openDropdown === 'destinations' && (
               <div
-                className="absolute left-0 top-full pt-2 w-[560px] z-50"
+                className="absolute left-0 top-full pt-2.5 w-[640px] z-50"
                 role="menu"
-                aria-label="Study Destinations"
+                aria-label="Study Destinations by Region"
               >
-                <div className="bg-white rounded-xl border border-slate-200 shadow-xl p-4 grid grid-cols-2 gap-2">
-                  {DESTINATIONS.map((dest) => {
-                    const destPath = `/destinations/${dest.slug}`;
-                    const active = isActive(destPath);
-                    return (
-                      <Link
-                        key={dest.slug}
-                        to={destPath}
-                        role="menuitem"
-                        className={`group p-3 rounded-lg transition-colors flex items-start gap-3 border ${
-                          active
-                            ? 'bg-sky-50 border-sky-200 text-sky-900'
-                            : 'border-transparent hover:bg-sky-50/70 hover:border-sky-100'
-                        }`}
-                      >
-                        <span
-                          className={`mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 transition-colors ${
-                            active
-                              ? 'bg-sky-700 border-sky-700 text-white'
-                              : 'bg-white border-slate-200 text-sky-700 group-hover:border-sky-300 group-hover:bg-sky-50'
-                          }`}
-                        >
-                          <CountryIcon
-                            country={dest.slug}
-                            className="w-4 h-4"
-                            strokeWidth={active ? 2 : 1.75}
-                          />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className={`font-display font-semibold text-sm truncate ${
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl p-5 grid grid-cols-3 gap-5">
+                  {DESTINATION_GROUPS.map((group) => (
+                    <div key={group.region} className="space-y-2.5">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#2835D6] pb-1 border-b border-slate-100">
+                        {group.region}
+                      </p>
+                      <div className="space-y-1.5">
+                        {group.slugs.map((slug) => {
+                          const dest = DESTINATIONS.find((d) => d.slug === slug);
+                          if (!dest) return null;
+                          const destPath = `/destinations/${dest.slug}`;
+                          const active = isActive(destPath);
+                          return (
+                            <Link
+                              key={dest.slug}
+                              to={destPath}
+                              role="menuitem"
+                              className={`flex items-start gap-2.5 p-2.5 rounded-xl transition-colors ${
                                 active
-                                  ? 'text-sky-800'
-                                  : 'text-slate-900 group-hover:text-sky-700'
+                                  ? 'bg-[#D8F48C]/45 text-[#0E1E25]'
+                                  : 'hover:bg-[#F8F8F6] text-[#0E1E25]'
                               }`}
                             >
-                              {dest.name}
-                            </span>
-                            <ArrowRight
-                              className={`w-3.5 h-3.5 shrink-0 transition-transform ${
-                                active
-                                  ? 'text-sky-700 translate-x-0.5'
-                                  : 'text-slate-400 group-hover:text-sky-600 group-hover:translate-x-0.5'
-                              }`}
-                              strokeWidth={1.75}
-                            />
-                          </div>
-                          <span className="text-xs text-slate-500 mt-0.5 line-clamp-1 block">
-                            {dest.universityCategories}
-                          </span>
-                        </div>
-                      </Link>
-                    );
-                  })}
+                              <CountryFlag
+                                country={dest.slug}
+                                className="w-5 h-3.5 rounded-[3px] shrink-0 ring-1 ring-black/10 mt-1"
+                              />
+                              <div className="min-w-0">
+                                <span className="font-bold text-sm block">{dest.name}</span>
+                                <span className="text-[11px] text-slate-500 line-clamp-1 block mt-0.5">
+                                  {dest.universityCategories}
+                                </span>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
           </div>
 
-          {/* Services Dropdown */}
+          {/* Course Finder Direct Link */}
+          <Link
+            to="/course-finder"
+            className={`inline-flex items-center px-3 py-2 rounded-full transition-colors whitespace-nowrap shrink-0 ${
+              isActive('/course-finder')
+                ? 'bg-white text-[#2835D6] shadow-2xs'
+                : 'hover:bg-[#0E1E25]/10'
+            }`}
+          >
+            Course Finder
+          </Link>
+
+          {/* Services Split Mega-Dropdown */}
           <div
             className="relative"
             onMouseEnter={() => setOpenDropdown('services')}
@@ -224,155 +234,236 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
               onClick={() => setOpenDropdown(openDropdown === 'services' ? null : 'services')}
               aria-expanded={openDropdown === 'services'}
               aria-haspopup="true"
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
+              className={`inline-flex items-center gap-1 px-3 py-2 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 isServicesActive || openDropdown === 'services'
-                  ? 'bg-sky-50 text-sky-700 font-semibold ring-1 ring-inset ring-sky-200'
-                  : 'hover:bg-slate-50 hover:text-sky-700'
+                  ? 'bg-white text-[#2835D6] shadow-2xs'
+                  : 'hover:bg-[#0E1E25]/10'
               }`}
             >
-              <Compass
-                className={`w-4 h-4 shrink-0 ${
-                  isServicesActive || openDropdown === 'services'
-                    ? 'text-sky-700'
-                    : 'text-slate-400'
-                }`}
-                strokeWidth={isServicesActive || openDropdown === 'services' ? 2.1 : 1.75}
-                aria-hidden="true"
-              />
               <span>Services</span>
               <ChevronDown
                 className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                  openDropdown === 'services'
-                    ? 'rotate-180 text-sky-700'
-                    : isServicesActive
-                      ? 'text-sky-700'
-                      : 'text-slate-400'
+                  openDropdown === 'services' ? 'rotate-180' : ''
                 }`}
-                strokeWidth={1.75}
-                aria-hidden="true"
               />
             </button>
 
             {openDropdown === 'services' && (
               <div
-                className="absolute left-0 top-full pt-2 w-[620px] z-50"
+                className="absolute left-0 top-full pt-2.5 w-[640px] z-50"
                 role="menu"
-                aria-label="Advisory Services"
+                aria-label="Core Advisory and Student Essentials"
               >
-                <div className="bg-white rounded-xl border border-slate-200 shadow-xl p-4 grid grid-cols-2 gap-2.5">
-                  {SERVICES.map((svc) => {
-                    const svcPath = `/services/${svc.slug}`;
-                    const active = isActive(svcPath);
-                    return (
-                      <Link
-                        key={svc.slug}
-                        to={svcPath}
-                        role="menuitem"
-                        className={`group p-3 rounded-lg transition-colors flex items-start gap-3 border ${
-                          active
-                            ? 'bg-sky-50 border-sky-200 text-sky-900'
-                            : 'border-transparent hover:bg-sky-50/70 hover:border-sky-100'
-                        }`}
-                      >
-                        <span
-                          className={`mt-0.5 inline-flex items-center justify-center w-9 h-9 rounded-lg border shrink-0 transition-colors ${
-                            active
-                              ? 'bg-sky-700 border-sky-700 text-white'
-                              : 'bg-white border-slate-200 text-sky-700 group-hover:border-sky-300 group-hover:bg-sky-50'
-                          }`}
-                        >
-                          <ServiceIcon
-                            slug={svc.slug}
-                            className="w-4 h-4"
-                            strokeWidth={active ? 2 : 1.75}
-                          />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <span
-                            className={`font-display font-semibold text-sm block ${
-                              active
-                                ? 'text-sky-800'
-                                : 'text-slate-900 group-hover:text-sky-700'
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl p-5 grid grid-cols-2 gap-6">
+                  <div className="space-y-2.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#2835D6] pb-1 border-b border-slate-100">
+                      Core Advisory
+                    </p>
+                    <div className="space-y-1.5">
+                      {CORE_ADVISORY_SLUGS.map((slug) => {
+                        const svc = SERVICES.find((s) => s.slug === slug);
+                        if (!svc) return null;
+                        const active = isActive(`/services/${svc.slug}`);
+                        return (
+                          <Link
+                            key={svc.slug}
+                            to={`/services/${svc.slug}`}
+                            role="menuitem"
+                            className={`block p-2.5 rounded-xl transition-colors ${
+                              active ? 'bg-[#D8F48C]/45' : 'hover:bg-[#F8F8F6]'
                             }`}
                           >
-                            {svc.number}. {svc.navTitle}
-                          </span>
-                          <span className="text-xs text-slate-500 mt-0.5 line-clamp-2 block">
-                            {svc.blueprintSummary}
-                          </span>
-                        </div>
-                      </Link>
-                    );
-                  })}
+                            <span className="font-bold text-sm text-[#0E1E25] block">
+                              {svc.number}. {svc.navTitle}
+                            </span>
+                            <span className="text-xs text-slate-500 line-clamp-1 block mt-0.5">
+                              {svc.blueprintSummary}
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#2835D6] pb-1 border-b border-slate-100">
+                      Student Essentials
+                    </p>
+                    <div className="space-y-1.5">
+                      {STUDENT_ESSENTIALS_SLUGS.map((slug) => {
+                        const svc = SERVICES.find((s) => s.slug === slug);
+                        if (!svc) return null;
+                        const active = isActive(`/services/${svc.slug}`);
+                        return (
+                          <Link
+                            key={svc.slug}
+                            to={`/services/${svc.slug}`}
+                            role="menuitem"
+                            className={`block p-2.5 rounded-xl transition-colors ${
+                              active ? 'bg-[#D8F48C]/45' : 'hover:bg-[#F8F8F6]'
+                            }`}
+                          >
+                            <span className="font-bold text-sm text-[#0E1E25] block">
+                              {svc.number}. {svc.navTitle}
+                            </span>
+                            <span className="text-xs text-slate-500 line-clamp-1 block mt-0.5">
+                              {svc.blueprintSummary}
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
           </div>
 
-          <Link
-            to="/scholarships"
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
-              isActive('/scholarships')
-                ? 'bg-sky-50 text-sky-700 font-semibold ring-1 ring-inset ring-sky-200'
-                : 'hover:bg-slate-50 hover:text-sky-700'
-            }`}
+          {/* Resources Dropdown */}
+          <div
+            className="relative"
+            onMouseEnter={() => setOpenDropdown('resources')}
+            onMouseLeave={() => setOpenDropdown(null)}
           >
-            <Award
-              className={`w-4 h-4 shrink-0 ${
-                isActive('/scholarships') ? 'text-sky-700' : 'text-slate-400'
+            <button
+              type="button"
+              onClick={() =>
+                setOpenDropdown(openDropdown === 'resources' ? null : 'resources')
+              }
+              aria-expanded={openDropdown === 'resources'}
+              aria-haspopup="true"
+              className={`inline-flex items-center gap-1 px-3 py-2 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                isResourcesActive || openDropdown === 'resources'
+                  ? 'bg-white text-[#2835D6] shadow-2xs'
+                  : 'hover:bg-[#0E1E25]/10'
               }`}
-              strokeWidth={isActive('/scholarships') ? 2.1 : 1.75}
-              aria-hidden="true"
-            />
-            <span>Scholarships</span>
-          </Link>
+            >
+              <span>Resources</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                  openDropdown === 'resources' ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
 
-          <Link
-            to="/resources"
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
-              isActive('/resources')
-                ? 'bg-sky-50 text-sky-700 font-semibold ring-1 ring-inset ring-sky-200'
-                : 'hover:bg-slate-50 hover:text-sky-700'
-            }`}
-          >
-            <BookOpen
-              className={`w-4 h-4 shrink-0 ${
-                isActive('/resources') ? 'text-sky-700' : 'text-slate-400'
-              }`}
-              strokeWidth={isActive('/resources') ? 2.1 : 1.75}
-              aria-hidden="true"
-            />
-            <span>Resources</span>
-          </Link>
+            {openDropdown === 'resources' && (
+              <div className="absolute left-0 top-full pt-2.5 w-64 z-50" role="menu">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl p-2.5 space-y-1">
+                  <Link
+                    to="/resources"
+                    role="menuitem"
+                    className={`block px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
+                      isActive('/resources')
+                        ? 'bg-[#D8F48C]/45 text-[#0E1E25]'
+                        : 'text-[#0E1E25] hover:bg-[#F8F8F6]'
+                    }`}
+                  >
+                    Study Guides &amp; Blueprint
+                  </Link>
+                  <Link
+                    to="/scholarships"
+                    role="menuitem"
+                    className={`block px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
+                      isActive('/scholarships')
+                        ? 'bg-[#D8F48C]/45 text-[#0E1E25]'
+                        : 'text-[#0E1E25] hover:bg-[#F8F8F6]'
+                    }`}
+                  >
+                    Scholarship Desk
+                  </Link>
+                  <Link
+                    to="/faq"
+                    role="menuitem"
+                    className={`block px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
+                      isActive('/faq')
+                        ? 'bg-[#D8F48C]/45 text-[#0E1E25]'
+                        : 'text-[#0E1E25] hover:bg-[#F8F8F6]'
+                    }`}
+                  >
+                    Frequently Asked Questions
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
 
-          <Link
-            to="/about"
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 ${
-              isActive('/about')
-                ? 'bg-sky-50 text-sky-700 font-semibold ring-1 ring-inset ring-sky-200'
-                : 'hover:bg-slate-50 hover:text-sky-700'
-            }`}
+          {/* About Dropdown */}
+          <div
+            className="relative"
+            onMouseEnter={() => setOpenDropdown('about')}
+            onMouseLeave={() => setOpenDropdown(null)}
           >
-            <Users
-              className={`w-4 h-4 shrink-0 ${
-                isActive('/about') ? 'text-sky-700' : 'text-slate-400'
+            <button
+              type="button"
+              onClick={() => setOpenDropdown(openDropdown === 'about' ? null : 'about')}
+              aria-expanded={openDropdown === 'about'}
+              aria-haspopup="true"
+              className={`inline-flex items-center gap-1 px-3 py-2 rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                isAboutActive || openDropdown === 'about'
+                  ? 'bg-white text-[#2835D6] shadow-2xs'
+                  : 'hover:bg-[#0E1E25]/10'
               }`}
-              strokeWidth={isActive('/about') ? 2.1 : 1.75}
-              aria-hidden="true"
-            />
-            <span>About Us</span>
-          </Link>
+            >
+              <span>About</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform duration-150 ${
+                  openDropdown === 'about' ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {openDropdown === 'about' && (
+              <div className="absolute left-0 top-full pt-2.5 w-60 z-50" role="menu">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl p-2.5 space-y-1">
+                  <Link
+                    to="/about"
+                    role="menuitem"
+                    className={`block px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
+                      isActive('/about')
+                        ? 'bg-[#D8F48C]/45 text-[#0E1E25]'
+                        : 'text-[#0E1E25] hover:bg-[#F8F8F6]'
+                    }`}
+                  >
+                    About Gradsail Global
+                  </Link>
+                  <Link
+                    to="/contact"
+                    role="menuitem"
+                    className={`block px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
+                      isActive('/contact')
+                        ? 'bg-[#D8F48C]/45 text-[#0E1E25]'
+                        : 'text-[#0E1E25] hover:bg-[#F8F8F6]'
+                    }`}
+                  >
+                    Contact &amp; Counseling Desk
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
         </nav>
 
-        {/* Zone 3: Single Primary Action + Mobile Trigger */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Right: Quick Search Icon + Vibrant Red Pill CTA */}
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={() => onOpenCounseling(undefined, 'Header Top Navigation CTA')}
-            className="hidden sm:inline-flex items-center justify-center gap-2 px-4 xl:px-5 py-2.5 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 active:bg-sky-900 rounded-lg shadow-xs transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 cursor-pointer"
+            onClick={() => setQuickSearchOpen(!quickSearchOpen)}
+            aria-label="Search courses and destinations"
+            aria-expanded={quickSearchOpen}
+            className="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/80 hover:bg-white text-[#0E1E25] border border-[#0E1E25]/15 transition-colors cursor-pointer"
           >
-            <CalendarCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>Book Free Counseling</span>
+            <Search className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              onOpenCounseling({ source: 'Header Navigation Book Free Consultation' })
+            }
+            className="hidden sm:inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-sm font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>Book Free Consultation</span>
+            <ChevronRight className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
           </button>
 
           <button
@@ -380,230 +471,142 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-sky-600 cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full bg-white/80 text-[#0E1E25] hover:bg-white cursor-pointer"
           >
-            {mobileMenuOpen ? (
-              <X className="w-6 h-6" strokeWidth={1.75} />
-            ) : (
-              <Menu className="w-6 h-6" strokeWidth={1.75} />
-            )}
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </div>
 
+      {/* Expandable Header Quick Search Bar */}
+      {quickSearchOpen && (
+        <div className="border-t border-[#0E1E25]/10 bg-white px-4 py-3 shadow-md">
+          <form
+            onSubmit={handleQuickSearchSubmit}
+            className="max-w-3xl mx-auto flex items-center gap-2"
+          >
+            <Search className="w-4 h-4 text-slate-400 shrink-0" />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={quickSearchQuery}
+              onChange={(e) => setQuickSearchQuery(e.target.value)}
+              placeholder="Search courses or destinations (e.g., Data Science, Germany, Law, Korea)..."
+              className="flex-1 text-sm py-2 px-2 outline-none text-[#0E1E25]"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1 px-4 py-2 text-xs font-bold text-white bg-[#2835D6] hover:bg-[#1E28B5] rounded-full whitespace-nowrap cursor-pointer"
+            >
+              <span>Search Pathways</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </form>
+        </div>
+      )}
+
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-slate-200 bg-white max-h-[82vh] overflow-y-auto px-4 pt-3 pb-6 space-y-1.5 shadow-lg">
+        <div className="lg:hidden border-t border-[#0E1E25]/10 bg-white max-h-[82vh] overflow-y-auto px-4 pt-3 pb-6 space-y-1.5 shadow-xl">
           <Link
-            to="/"
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
-              isActive('/')
-                ? 'bg-sky-50 text-sky-700 font-semibold'
-                : 'text-slate-900 hover:bg-slate-50'
-            }`}
+            to="/course-finder"
+            className="flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-bold text-[#0E1E25] hover:bg-[#F8F8F6]"
           >
-            <Home
-              className={`w-4 h-4 shrink-0 ${isActive('/') ? 'text-sky-700' : 'text-slate-400'}`}
-              strokeWidth={1.75}
-            />
-            <span>Home</span>
+            <span>Course Finder</span>
+            <ChevronRight className="w-4 h-4 text-[#2835D6]" />
           </Link>
 
-          {/* Mobile Destinations Accordion */}
           <div>
             <button
               type="button"
-              onClick={() => setMobileSection(mobileSection === 'destinations' ? null : 'destinations')}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
-                isDestinationsActive || mobileSection === 'destinations'
-                  ? 'bg-sky-50 text-sky-700 font-semibold'
-                  : 'text-slate-900 hover:bg-slate-50'
-              }`}
+              onClick={() =>
+                setMobileSection(mobileSection === 'destinations' ? null : 'destinations')
+              }
+              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-bold text-[#0E1E25] hover:bg-[#F8F8F6]"
             >
-              <span className="inline-flex items-center gap-3">
-                <Globe
-                  className={`w-4 h-4 shrink-0 ${
-                    isDestinationsActive || mobileSection === 'destinations'
-                      ? 'text-sky-700'
-                      : 'text-slate-400'
-                  }`}
-                  strokeWidth={1.75}
-                />
-                <span>Destinations</span>
-              </span>
+              <span>Destinations</span>
               <ChevronDown
-                className={`w-5 h-5 text-slate-500 transition-transform ${
-                  mobileSection === 'destinations' ? 'rotate-180 text-sky-700' : ''
+                className={`w-5 h-5 transition-transform ${
+                  mobileSection === 'destinations' ? 'rotate-180' : ''
                 }`}
-                strokeWidth={1.75}
               />
             </button>
             {mobileSection === 'destinations' && (
-              <div className="pl-3 pr-2 py-1.5 space-y-1 ml-3 mt-1 border-l border-slate-200">
-                {DESTINATIONS.map((dest) => {
-                  const active = isActive(`/destinations/${dest.slug}`);
-                  return (
-                    <Link
-                      key={dest.slug}
-                      to={`/destinations/${dest.slug}`}
-                      className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                        active
-                          ? 'bg-sky-50 text-sky-700 font-semibold'
-                          : 'text-slate-700 hover:bg-sky-50 hover:text-sky-700'
-                      }`}
-                    >
-                      <CountryIcon
-                        country={dest.slug}
-                        className={`w-4 h-4 shrink-0 ${active ? 'text-sky-700' : 'text-sky-600'}`}
-                        strokeWidth={active ? 2 : 1.75}
-                      />
-                      <span>{dest.name}</span>
-                    </Link>
-                  );
-                })}
+              <div className="pl-3 pr-2 py-1 space-y-1 ml-2 mt-1">
+                {DESTINATIONS.map((dest) => (
+                  <Link
+                    key={dest.slug}
+                    to={`/destinations/${dest.slug}`}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-[#D8F48C]/35 hover:text-[#0E1E25]"
+                  >
+                    <CountryFlag
+                      country={dest.slug}
+                      className="w-4 h-3 rounded-[2px] shrink-0 ring-1 ring-black/10"
+                    />
+                    <span>{dest.name}</span>
+                  </Link>
+                ))}
               </div>
             )}
           </div>
 
-          {/* Mobile Services Accordion */}
           <div>
             <button
               type="button"
               onClick={() => setMobileSection(mobileSection === 'services' ? null : 'services')}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
-                isServicesActive || mobileSection === 'services'
-                  ? 'bg-sky-50 text-sky-700 font-semibold'
-                  : 'text-slate-900 hover:bg-slate-50'
-              }`}
+              className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-base font-bold text-[#0E1E25] hover:bg-[#F8F8F6]"
             >
-              <span className="inline-flex items-center gap-3">
-                <Compass
-                  className={`w-4 h-4 shrink-0 ${
-                    isServicesActive || mobileSection === 'services'
-                      ? 'text-sky-700'
-                      : 'text-slate-400'
-                  }`}
-                  strokeWidth={1.75}
-                />
-                <span>Services</span>
-              </span>
+              <span>Services</span>
               <ChevronDown
-                className={`w-5 h-5 text-slate-500 transition-transform ${
-                  mobileSection === 'services' ? 'rotate-180 text-sky-700' : ''
+                className={`w-5 h-5 transition-transform ${
+                  mobileSection === 'services' ? 'rotate-180' : ''
                 }`}
-                strokeWidth={1.75}
               />
             </button>
             {mobileSection === 'services' && (
-              <div className="pl-3 pr-2 py-1.5 space-y-1 ml-3 mt-1 border-l border-slate-200">
-                {SERVICES.map((svc) => {
-                  const active = isActive(`/services/${svc.slug}`);
-                  return (
-                    <Link
-                      key={svc.slug}
-                      to={`/services/${svc.slug}`}
-                      className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                        active
-                          ? 'bg-sky-50 text-sky-700 font-semibold'
-                          : 'text-slate-700 hover:bg-sky-50 hover:text-sky-700'
-                      }`}
-                    >
-                      <ServiceIcon
-                        slug={svc.slug}
-                        className={`w-4 h-4 shrink-0 ${active ? 'text-sky-700' : 'text-sky-600'}`}
-                        strokeWidth={active ? 2 : 1.75}
-                      />
-                      <span>
-                        {svc.number}. {svc.navTitle}
-                      </span>
-                    </Link>
-                  );
-                })}
+              <div className="pl-3 pr-2 py-1 space-y-1 ml-2 mt-1">
+                {SERVICES.map((svc) => (
+                  <Link
+                    key={svc.slug}
+                    to={`/services/${svc.slug}`}
+                    className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-[#D8F48C]/35 hover:text-[#0E1E25]"
+                  >
+                    {svc.number}. {svc.navTitle}
+                  </Link>
+                ))}
               </div>
             )}
           </div>
 
           <Link
             to="/scholarships"
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
-              isActive('/scholarships')
-                ? 'bg-sky-50 text-sky-700 font-semibold'
-                : 'text-slate-900 hover:bg-slate-50'
-            }`}
+            className="block px-3 py-2.5 rounded-xl text-base font-bold text-[#0E1E25] hover:bg-[#F8F8F6]"
           >
-            <Award
-              className={`w-4 h-4 shrink-0 ${
-                isActive('/scholarships') ? 'text-sky-700' : 'text-slate-400'
-              }`}
-              strokeWidth={1.75}
-            />
-            <span>Scholarships</span>
+            Scholarship Desk
           </Link>
-
           <Link
             to="/resources"
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
-              isActive('/resources')
-                ? 'bg-sky-50 text-sky-700 font-semibold'
-                : 'text-slate-900 hover:bg-slate-50'
-            }`}
+            className="block px-3 py-2.5 rounded-xl text-base font-bold text-[#0E1E25] hover:bg-[#F8F8F6]"
           >
-            <BookOpen
-              className={`w-4 h-4 shrink-0 ${
-                isActive('/resources') ? 'text-sky-700' : 'text-slate-400'
-              }`}
-              strokeWidth={1.75}
-            />
-            <span>Resources</span>
+            Study Guides &amp; Resources
           </Link>
-
-          <Link
-            to="/about"
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
-              isActive('/about')
-                ? 'bg-sky-50 text-sky-700 font-semibold'
-                : 'text-slate-900 hover:bg-slate-50'
-            }`}
-          >
-            <Users
-              className={`w-4 h-4 shrink-0 ${
-                isActive('/about') ? 'text-sky-700' : 'text-slate-400'
-              }`}
-              strokeWidth={1.75}
-            />
-            <span>About Us</span>
-          </Link>
-
           <Link
             to="/faq"
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
-              isActive('/faq')
-                ? 'bg-sky-50 text-sky-700 font-semibold'
-                : 'text-slate-900 hover:bg-slate-50'
-            }`}
+            className="block px-3 py-2.5 rounded-xl text-base font-bold text-[#0E1E25] hover:bg-[#F8F8F6]"
           >
-            <HelpCircle
-              className={`w-4 h-4 shrink-0 ${isActive('/faq') ? 'text-sky-700' : 'text-slate-400'}`}
-              strokeWidth={1.75}
-            />
-            <span>FAQs</span>
+            FAQs
           </Link>
-
+          <Link
+            to="/about"
+            className="block px-3 py-2.5 rounded-xl text-base font-bold text-[#0E1E25] hover:bg-[#F8F8F6]"
+          >
+            About Gradsail Global
+          </Link>
           <Link
             to="/contact"
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
-              isActive('/contact')
-                ? 'bg-sky-50 text-sky-700 font-semibold'
-                : 'text-slate-900 hover:bg-slate-50'
-            }`}
+            className="block px-3 py-2.5 rounded-xl text-base font-bold text-[#0E1E25] hover:bg-[#F8F8F6]"
           >
-            <Mail
-              className={`w-4 h-4 shrink-0 ${
-                isActive('/contact') ? 'text-sky-700' : 'text-slate-400'
-              }`}
-              strokeWidth={1.75}
-            />
-            <span>Contact Us</span>
+            Contact Us
           </Link>
 
           <div className="pt-3 border-t border-slate-200">
@@ -611,12 +614,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                onOpenCounseling(undefined, 'Mobile Navigation Menu');
+                onOpenCounseling({ source: 'Mobile Navigation Menu' });
               }}
-              className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-center text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg shadow-xs cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-1.5 py-3 px-4 text-sm font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full cursor-pointer"
             >
-              <CalendarCheck className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Book Free Counseling</span>
+              <span>Book Free Consultation</span>
+              <ChevronRight className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>
         </div>
