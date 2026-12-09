@@ -28,14 +28,27 @@ export const GraduationCapVectorIcon: React.FC<{ className?: string }> = ({ clas
     viewBox="0 0 64 64"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className={className}
+    className={`transition-transform duration-300 group-hover:scale-105 ${className}`}
     aria-hidden="true"
   >
-    <circle cx="32" cy="32" r="30" fill="#FFFFFF" stroke="#2835D6" strokeOpacity="0.18" strokeWidth="2" />
-    <polygon points="32,16 52,25 32,34 12,25" fill="#2835D6" />
-    <path d="M21 29V39C21 39 26 44 32 44C38 44 43 39 43 39V29L32 34L21 29Z" fill="#87CEEB" />
-    <path d="M48 27V39" stroke="#2835D6" strokeWidth="2.2" strokeLinecap="round" />
-    <circle cx="48" cy="41" r="2.5" fill="#E31B23" />
+    <circle
+      cx="32"
+      cy="32"
+      r="30"
+      fill="#FFFFFF"
+      stroke="#2835D6"
+      strokeOpacity="0.18"
+      strokeWidth="2"
+      className="transition-all duration-300 group-hover:stroke-[#2835D6]/65"
+    />
+    <g className="gs-svg-origin-center transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:-rotate-6">
+      <polygon points="32,16 52,25 32,34 12,25" fill="#2835D6" />
+      <path d="M21 29V39C21 39 26 44 32 44C38 44 43 39 43 39V29L32 34L21 29Z" fill="#87CEEB" />
+      <g className="gs-svg-origin-top gs-hover-tassel-swing">
+        <path d="M48 27V39" stroke="#2835D6" strokeWidth="2.2" strokeLinecap="round" />
+        <circle cx="48" cy="41" r="2.5" fill="#E31B23" />
+      </g>
+    </g>
   </svg>
 );
 
@@ -44,16 +57,37 @@ export const UniversityBuildingVectorIcon: React.FC<{ className?: string }> = ({
     viewBox="0 0 64 64"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
-    className={className}
+    className={`transition-transform duration-300 group-hover:scale-105 ${className}`}
     aria-hidden="true"
   >
-    <circle cx="32" cy="32" r="30" fill="#FFFFFF" stroke="#2835D6" strokeOpacity="0.18" strokeWidth="2" />
-    <polygon points="32,14 50,24 14,24" fill="#2835D6" />
-    <rect x="16" y="25" width="32" height="4" rx="1" fill="#D8F48C" />
-    <rect x="19" y="30" width="4" height="15" fill="#87CEEB" />
-    <rect x="26" y="30" width="4" height="15" fill="#87CEEB" />
-    <rect x="34" y="30" width="4" height="15" fill="#87CEEB" />
-    <rect x="41" y="30" width="4" height="15" fill="#87CEEB" />
+    <circle
+      cx="32"
+      cy="32"
+      r="30"
+      fill="#FFFFFF"
+      stroke="#2835D6"
+      strokeOpacity="0.18"
+      strokeWidth="2"
+      className="transition-all duration-300 group-hover:stroke-[#2835D6]/65"
+    />
+    <polygon
+      points="32,14 50,24 14,24"
+      fill="#2835D6"
+      className="transition-transform duration-500 ease-out group-hover:-translate-y-1.5"
+    />
+    <rect
+      x="16"
+      y="25"
+      width="32"
+      height="4"
+      rx="1"
+      fill="#D8F48C"
+      className="transition-transform duration-500 ease-out group-hover:-translate-y-1"
+    />
+    <rect x="19" y="30" width="4" height="15" fill="#87CEEB" className="transition-colors duration-300 group-hover:fill-[#2835D6]" />
+    <rect x="26" y="30" width="4" height="15" fill="#87CEEB" className="transition-colors duration-300 delay-75 group-hover:fill-[#2835D6]" />
+    <rect x="34" y="30" width="4" height="15" fill="#87CEEB" className="transition-colors duration-300 delay-100 group-hover:fill-[#2835D6]" />
+    <rect x="41" y="30" width="4" height="15" fill="#87CEEB" className="transition-colors duration-300 delay-150 group-hover:fill-[#2835D6]" />
     <rect x="14" y="45" width="36" height="4" rx="1" fill="#2835D6" />
   </svg>
 );
@@ -65,41 +99,115 @@ export const StudentEssentialVectorIcon: React.FC<{ id: string; className?: stri
   switch (id) {
     case 'forex-blocked':
       return (
-        <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-          <rect width="48" height="48" rx="12" fill="#D8F48C" fillOpacity="0.45" />
-          <rect x="10" y="15" width="28" height="18" rx="3" stroke="#2835D6" strokeWidth="2" fill="#FFFFFF" />
-          <line x1="10" y1="21" x2="38" y2="21" stroke="#87CEEB" strokeWidth="2" />
-          <circle cx="31" cy="27" r="2.5" fill="#E31B23" />
-          <path d="M15 27H22" stroke="#2835D6" strokeWidth="2" strokeLinecap="round" />
+        <svg
+          viewBox="0 0 48 48"
+          fill="none"
+          className={`transition-transform duration-300 group-hover:scale-105 ${className}`}
+          aria-hidden="true"
+        >
+          <rect
+            width="48"
+            height="48"
+            rx="12"
+            fill="#D8F48C"
+            fillOpacity="0.45"
+            className="transition-colors duration-300 group-hover:fill-[#D8F48C]"
+          />
+          <g className="gs-svg-origin-center transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:-rotate-3">
+            <rect x="10" y="15" width="28" height="18" rx="3" stroke="#2835D6" strokeWidth="2" fill="#FFFFFF" />
+            <line x1="10" y1="21" x2="38" y2="21" stroke="#87CEEB" strokeWidth="2" />
+            <circle cx="31" cy="27" r="4.5" fill="#E31B23" fillOpacity="0.25" className="gs-svg-origin-center gs-hover-beacon" />
+            <circle cx="31" cy="27" r="2.5" fill="#E31B23" />
+            <path d="M15 27H22" stroke="#2835D6" strokeWidth="2" strokeLinecap="round" />
+          </g>
         </svg>
       );
     case 'apostille-attestation':
       return (
-        <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-          <rect width="48" height="48" rx="12" fill="#87CEEB" fillOpacity="0.3" />
-          <path d="M15 11H28L34 17V37H15V11Z" fill="#FFFFFF" stroke="#2835D6" strokeWidth="2" strokeLinejoin="round" />
-          <circle cx="24" cy="26" r="4.5" stroke="#2835D6" strokeWidth="2" />
-          <path d="M22 31L21 36L24 34L27 36L26 31" stroke="#E31B23" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <svg
+          viewBox="0 0 48 48"
+          fill="none"
+          className={`transition-transform duration-300 group-hover:scale-105 ${className}`}
+          aria-hidden="true"
+        >
+          <rect
+            width="48"
+            height="48"
+            rx="12"
+            fill="#87CEEB"
+            fillOpacity="0.3"
+            className="transition-colors duration-300 group-hover:fill-[#87CEEB]/65"
+          />
+          <g className="gs-svg-origin-center transition-transform duration-300 ease-out group-hover:-translate-y-0.5">
+            <path d="M15 11H28L34 17V37H15V11Z" fill="#FFFFFF" stroke="#2835D6" strokeWidth="2" strokeLinejoin="round" />
+            <g className="gs-svg-origin-center gs-hover-float">
+              <circle cx="24" cy="26" r="4.5" stroke="#2835D6" strokeWidth="2" fill="#D8F48C" fillOpacity="0.45" />
+              <path d="M22 31L21 36L24 34L27 36L26 31" stroke="#E31B23" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+          </g>
         </svg>
       );
     case 'language-coaching':
       return (
-        <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-          <rect width="48" height="48" rx="12" fill="#D8F48C" fillOpacity="0.45" />
-          <rect x="10" y="13" width="20" height="14" rx="4" fill="#FFFFFF" stroke="#2835D6" strokeWidth="2" />
-          <path d="M16 27L13 32V27" fill="#2835D6" />
-          <rect x="19" y="21" width="19" height="13" rx="4" fill="#EFF6FF" stroke="#2835D6" strokeWidth="2" />
-          <path d="M23 27.5H34" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" />
+        <svg
+          viewBox="0 0 48 48"
+          fill="none"
+          className={`transition-transform duration-300 group-hover:scale-105 ${className}`}
+          aria-hidden="true"
+        >
+          <rect
+            width="48"
+            height="48"
+            rx="12"
+            fill="#D8F48C"
+            fillOpacity="0.45"
+            className="transition-colors duration-300 group-hover:fill-[#D8F48C]"
+          />
+          <g className="gs-hover-talk-bob">
+            <rect x="10" y="13" width="20" height="14" rx="4" fill="#FFFFFF" stroke="#2835D6" strokeWidth="2" />
+            <path d="M16 27L13 32V27" fill="#2835D6" />
+          </g>
+          <g className="gs-hover-talk-bob-delay">
+            <rect x="19" y="21" width="19" height="13" rx="4" fill="#EFF6FF" stroke="#2835D6" strokeWidth="2" />
+            <path d="M23 27.5H34" stroke="#E31B23" strokeWidth="2" strokeLinecap="round" />
+          </g>
         </svg>
       );
     case 'housing-departure':
     default:
       return (
-        <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-          <rect width="48" height="48" rx="12" fill="#87CEEB" fillOpacity="0.3" />
-          <path d="M12 24L24 14L36 24" stroke="#2835D6" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <svg
+          viewBox="0 0 48 48"
+          fill="none"
+          className={`transition-transform duration-300 group-hover:scale-105 ${className}`}
+          aria-hidden="true"
+        >
+          <rect
+            width="48"
+            height="48"
+            rx="12"
+            fill="#87CEEB"
+            fillOpacity="0.3"
+            className="transition-colors duration-300 group-hover:fill-[#87CEEB]/65"
+          />
+          <path
+            d="M12 24L24 14L36 24"
+            stroke="#2835D6"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="transition-transform duration-300 ease-out group-hover:-translate-y-1"
+          />
           <path d="M16 22V35H32V22" fill="#FFFFFF" stroke="#2835D6" strokeWidth="2" strokeLinejoin="round" />
-          <rect x="21.5" y="27" width="5" height="8" rx="1" fill="#E31B23" />
+          <rect
+            x="21.5"
+            y="27"
+            width="5"
+            height="8"
+            rx="1"
+            fill="#E31B23"
+            className="gs-svg-origin-center transition-transform duration-300 group-hover:scale-y-110"
+          />
         </svg>
       );
   }
@@ -115,11 +223,36 @@ export const ResourceGuideVectorBadge: React.FC<{ category: string; className?: 
   const stroke = isLang || isVisa ? '#0E1E25' : '#FFFFFF';
 
   return (
-    <svg viewBox="0 0 40 40" fill="none" className={className} aria-hidden="true">
+    <svg
+      viewBox="0 0 40 40"
+      fill="none"
+      className={`transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3 ${className}`}
+      aria-hidden="true"
+    >
       <rect width="40" height="40" rx="10" fill={accent} />
-      <path d="M13 11H24L28 15V29H13V11Z" stroke={stroke} strokeWidth="1.8" strokeLinejoin="round" />
-      <line x1="16" y1="19" x2="25" y2="19" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
-      <line x1="16" y1="23" x2="22" y2="23" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" />
+      <g className="transition-transform duration-300 ease-out group-hover:-translate-y-0.5">
+        <path d="M13 11H24L28 15V29H13V11Z" stroke={stroke} strokeWidth="1.8" strokeLinejoin="round" />
+        <line
+          x1="16"
+          y1="19"
+          x2="25"
+          y2="19"
+          stroke={stroke}
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          className="transition-transform duration-300 group-hover:translate-x-0.5"
+        />
+        <line
+          x1="16"
+          y1="23"
+          x2="22"
+          y2="23"
+          stroke={stroke}
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          className="transition-transform duration-300 delay-75 group-hover:translate-x-1"
+        />
+      </g>
     </svg>
   );
 };
@@ -502,45 +635,464 @@ export const HeroCampusIllustration: React.FC = () => {
   );
 };
 
-export const CounselingSessionIllustration: React.FC = () => (
-  <div className="relative w-full h-full min-h-[340px] rounded-2xl overflow-hidden bg-[#F4F8FF] border border-slate-200 shadow-sm flex flex-col justify-end">
-    <svg
-      viewBox="0 0 720 480"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="absolute inset-0 w-full h-full object-cover"
-      role="img"
-      aria-label="Light-theme vector illustration of one-on-one overseas education counseling at Gradsail Global"
+const COUNSELING_STAGES = [
+  {
+    id: 1 as const,
+    code: '01',
+    shortLabel: 'Verified Shortlists',
+    detail: 'Profile-matched universities across 6 study hubs',
+  },
+  {
+    id: 2 as const,
+    code: '02',
+    shortLabel: 'Fee Breakdowns',
+    detail: 'Upfront tuition, blocked account & living cost clarity',
+  },
+  {
+    id: 3 as const,
+    code: '03',
+    shortLabel: 'Mock Visa Prep',
+    detail: 'Embassy file audits & 1-on-1 interview rehearsal',
+  },
+];
+
+export const CounselingSessionIllustration: React.FC = () => {
+  const [hovered, setHovered] = useState(false);
+  const [activeStage, setActiveStage] = useState<1 | 2 | 3 | null>(null);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const haloLayerRef = useRef<SVGGElement>(null);
+  const boardLayerRef = useRef<SVGGElement>(null);
+  const deskLayerRef = useRef<SVGGElement>(null);
+
+  const targetOffset = useRef({ x: 0, y: 0 });
+  const currentOffset = useRef({ x: 0, y: 0 });
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const animateParallax = () => {
+      const dx = targetOffset.current.x - currentOffset.current.x;
+      const dy = targetOffset.current.y - currentOffset.current.y;
+
+      currentOffset.current.x += dx * 0.1;
+      currentOffset.current.y += dy * 0.1;
+
+      const cx = currentOffset.current.x;
+      const cy = currentOffset.current.y;
+
+      if (haloLayerRef.current) {
+        haloLayerRef.current.setAttribute(
+          'transform',
+          `translate(${(-cx * 7).toFixed(2)}, ${(-cy * 5).toFixed(2)})`
+        );
+      }
+      if (boardLayerRef.current) {
+        boardLayerRef.current.setAttribute(
+          'transform',
+          `translate(${(cx * 6).toFixed(2)}, ${(cy * 4).toFixed(2)})`
+        );
+      }
+      if (deskLayerRef.current) {
+        deskLayerRef.current.setAttribute(
+          'transform',
+          `translate(${(140 + cx * 12).toFixed(2)}, ${(222 + cy * 6).toFixed(2)})`
+        );
+      }
+
+      if (Math.abs(dx) > 0.002 || Math.abs(dy) > 0.002) {
+        rafRef.current = window.requestAnimationFrame(animateParallax);
+      } else {
+        rafRef.current = null;
+      }
+    };
+
+    const startLoop = () => {
+      if (rafRef.current === null) {
+        rafRef.current = window.requestAnimationFrame(animateParallax);
+      }
+    };
+
+    const node = containerRef.current;
+    if (!node) return;
+
+    const handleMove = (e: MouseEvent) => {
+      const rect = node.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      targetOffset.current = {
+        x: Math.max(-1, Math.min(1, nx)),
+        y: Math.max(-1, Math.min(1, ny)),
+      };
+      startLoop();
+    };
+
+    const handleLeave = () => {
+      targetOffset.current = { x: 0, y: 0 };
+      startLoop();
+    };
+
+    node.addEventListener('mousemove', handleMove);
+    node.addEventListener('mouseleave', handleLeave);
+
+    return () => {
+      node.removeEventListener('mousemove', handleMove);
+      node.removeEventListener('mouseleave', handleLeave);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
+  const currentStageMeta = COUNSELING_STAGES.find((s) => s.id === activeStage) ?? null;
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => {
+        setHovered(false);
+        setActiveStage(null);
+      }}
+      className="group relative w-full h-full min-h-[360px] rounded-2xl overflow-hidden bg-[#F4F8FF] border border-slate-200 hover:border-[#2835D6]/35 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-default"
     >
-      <rect width="720" height="480" fill="#F8FAFC" />
-      <rect x="44" y="34" width="632" height="236" rx="14" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
-      <circle cx="155" cy="148" r="28" fill="#2835D6" />
-      <text x="155" y="153" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="700">01</text>
-      <line x1="184" y1="148" x2="330" y2="148" stroke="#2835D6" strokeOpacity="0.4" strokeWidth="1.8" strokeDasharray="4 4" />
-      <circle cx="360" cy="148" r="28" fill="#D8F48C" stroke="#0E1E25" strokeOpacity="0.15" strokeWidth="1.5" />
-      <text x="360" y="153" textAnchor="middle" fill="#0E1E25" fontSize="13" fontWeight="700">02</text>
-      <line x1="390" y1="148" x2="536" y2="148" stroke="#2835D6" strokeOpacity="0.4" strokeWidth="1.8" strokeDasharray="4 4" />
-      <circle cx="565" cy="148" r="28" fill="#E31B23" />
-      <text x="565" y="153" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="700">03</text>
+      <svg
+        viewBox="0 0 720 480"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="absolute inset-0 w-full h-full object-cover"
+        role="img"
+        aria-label="Interactive light-theme vector illustration of one-on-one overseas education counseling at Gradsail Global"
+      >
+        <defs>
+          <linearGradient id="gsCounselSky" x1="0" y1="0" x2="720" y2="480" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="55%" stopColor="#F4F8FF" />
+            <stop offset="100%" stopColor="#E6F0FF" />
+          </linearGradient>
+        </defs>
 
-      <g transform="translate(140, 220)">
-        <circle cx="110" cy="44" r="24" fill="#D8F48C" />
-        <path d="M62 145C62 104 82 80 110 80C138 80 158 104 158 145H62Z" fill="#2835D6" />
-        <polygon points="156,110 214,110 224,145 146,145" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
-        <circle cx="330" cy="44" r="24" fill="#87CEEB" />
-        <path d="M282 145C282 104 302 80 330 80C358 80 378 104 378 145H282Z" fill="#3B82F6" />
-        <rect x="20" y="145" width="400" height="14" rx="5" fill="#CBD5E1" />
-      </g>
-    </svg>
+        <rect width="720" height="480" fill="url(#gsCounselSky)" />
 
-    <div className="relative z-10 p-6 bg-gradient-to-t from-white via-white/95 to-transparent text-[#0E1E25]">
-      <p className="text-xs text-[#2835D6] font-bold tracking-wide uppercase">Student-First Counseling</p>
-      <p className="text-base font-bold mt-1">
-        Verified Shortlists, Transparent Fee Breakdowns &amp; Mock Visa Preparation
-      </p>
+        {/* Layer 1: Ambient Parallax Orbit & Soft Sun Halo */}
+        <g ref={haloLayerRef}>
+          <g className="gs-svg-origin-center gs-hover-compass-spin">
+            <circle
+              cx="580"
+              cy="96"
+              r="116"
+              stroke="#2835D6"
+              strokeOpacity={hovered ? 0.24 : 0.12}
+              strokeWidth="1.4"
+              strokeDasharray="6 6"
+              className="transition-opacity duration-500"
+            />
+          </g>
+          <circle
+            cx="580"
+            cy="96"
+            r={hovered ? 66 : 56}
+            fill="#D8F48C"
+            fillOpacity={hovered ? 0.55 : 0.35}
+            className="transition-all duration-500"
+          />
+          <circle
+            cx="112"
+            cy="310"
+            r={hovered ? 72 : 62}
+            fill="#87CEEB"
+            fillOpacity={hovered ? 0.26 : 0.15}
+            className="transition-all duration-500"
+          />
+        </g>
+
+        {/* Layer 2: Interactive Advisory Roadmap Whiteboard */}
+        <g ref={boardLayerRef}>
+          <rect
+            x="44"
+            y="48"
+            width="632"
+            height="220"
+            rx="16"
+            fill="#FFFFFF"
+            stroke={hovered ? '#2835D6' : '#CBD5E1'}
+            strokeOpacity={hovered ? 0.42 : 1}
+            strokeWidth="1.6"
+            className="transition-all duration-500"
+          />
+
+          {/* Subtle board header lines */}
+          <rect x="70" y="72" width="110" height="7" rx="3.5" fill="#DBEAFE" />
+          <rect
+            x="190"
+            y="72"
+            width="54"
+            height="7"
+            rx="3.5"
+            fill={hovered ? '#D8F48C' : '#EFF6FF'}
+            className="transition-colors duration-500"
+          />
+          <circle cx="628" cy="75" r="4" fill="#D8F48C" />
+          <circle cx="644" cy="75" r="4" fill="#87CEEB" />
+
+          {/* Flowing Roadmap Connectors */}
+          <line
+            x1="184"
+            y1="154"
+            x2="330"
+            y2="154"
+            stroke="#2835D6"
+            strokeOpacity={hovered || activeStage === 1 || activeStage === 2 ? 0.72 : 0.36}
+            strokeWidth={hovered || activeStage === 1 || activeStage === 2 ? 2.4 : 1.8}
+            strokeDasharray="6 6"
+            className="gs-hover-dash-flow transition-all duration-300"
+          />
+          <line
+            x1="390"
+            y1="154"
+            x2="536"
+            y2="154"
+            stroke="#2835D6"
+            strokeOpacity={hovered || activeStage === 2 || activeStage === 3 ? 0.72 : 0.36}
+            strokeWidth={hovered || activeStage === 2 || activeStage === 3 ? 2.4 : 1.8}
+            strokeDasharray="6 6"
+            className="gs-hover-dash-flow transition-all duration-300"
+          />
+
+          {/* Step 01 Node */}
+          <g
+            onMouseEnter={() => setActiveStage(1)}
+            onMouseLeave={() => setActiveStage(null)}
+            className="cursor-pointer"
+          >
+            <circle
+              cx="155"
+              cy="154"
+              r="36"
+              fill="#2835D6"
+              fillOpacity={activeStage === 1 ? 0.24 : hovered ? 0.14 : 0}
+              className="gs-svg-origin-center gs-hover-beacon transition-opacity duration-300"
+            />
+            <g
+              className={`gs-svg-origin-center transition-transform duration-300 ${
+                activeStage === 1 ? 'scale-110 -translate-y-1' : 'group-hover:-translate-y-0.5'
+              }`}
+            >
+              <circle cx="155" cy="154" r="28" fill="#2835D6" />
+              <text x="155" y="159" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="700">
+                01
+              </text>
+            </g>
+            <text
+              x="155"
+              y="206"
+              textAnchor="middle"
+              fill={activeStage === 1 ? '#2835D6' : '#475569'}
+              fontSize="11"
+              fontWeight="700"
+              className="transition-colors duration-200"
+            >
+              SHORTLIST
+            </text>
+          </g>
+
+          {/* Step 02 Node */}
+          <g
+            onMouseEnter={() => setActiveStage(2)}
+            onMouseLeave={() => setActiveStage(null)}
+            className="cursor-pointer"
+          >
+            <circle
+              cx="360"
+              cy="154"
+              r="36"
+              fill="#D8F48C"
+              fillOpacity={activeStage === 2 ? 0.55 : hovered ? 0.32 : 0}
+              className="gs-svg-origin-center gs-hover-beacon transition-opacity duration-300"
+            />
+            <g
+              className={`gs-svg-origin-center transition-transform duration-300 ${
+                activeStage === 2 ? 'scale-110 -translate-y-1' : 'group-hover:-translate-y-1'
+              }`}
+            >
+              <circle cx="360" cy="154" r="28" fill="#D8F48C" stroke="#0E1E25" strokeOpacity="0.18" strokeWidth="1.5" />
+              <text x="360" y="159" textAnchor="middle" fill="#0E1E25" fontSize="13" fontWeight="700">
+                02
+              </text>
+            </g>
+            <text
+              x="360"
+              y="206"
+              textAnchor="middle"
+              fill={activeStage === 2 ? '#2835D6' : '#475569'}
+              fontSize="11"
+              fontWeight="700"
+              className="transition-colors duration-200"
+            >
+              FEE CLARITY
+            </text>
+          </g>
+
+          {/* Step 03 Node */}
+          <g
+            onMouseEnter={() => setActiveStage(3)}
+            onMouseLeave={() => setActiveStage(null)}
+            className="cursor-pointer"
+          >
+            <circle
+              cx="565"
+              cy="154"
+              r="36"
+              fill="#E31B23"
+              fillOpacity={activeStage === 3 ? 0.24 : hovered ? 0.14 : 0}
+              className="gs-svg-origin-center gs-hover-beacon transition-opacity duration-300"
+            />
+            <g
+              className={`gs-svg-origin-center transition-transform duration-300 ${
+                activeStage === 3 ? 'scale-110 -translate-y-1' : 'group-hover:-translate-y-0.5'
+              }`}
+            >
+              <circle cx="565" cy="154" r="28" fill="#E31B23" />
+              <text x="565" y="159" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="700">
+                03
+              </text>
+            </g>
+            <text
+              x="565"
+              y="206"
+              textAnchor="middle"
+              fill={activeStage === 3 ? '#E31B23' : '#475569'}
+              fontSize="11"
+              fontWeight="700"
+              className="transition-colors duration-200"
+            >
+              VISA PREP
+            </text>
+          </g>
+        </g>
+
+        {/* Layer 3: Foreground Counselor & Student Desk Scene */}
+        <g ref={deskLayerRef} transform="translate(140, 222)">
+          {/* Advisor Silhouette */}
+          <g className="gs-hover-talk-bob">
+            <circle cx="110" cy="44" r="24" fill="#D8F48C" stroke="#0E1E25" strokeOpacity="0.12" strokeWidth="1.2" />
+            <path d="M62 145C62 104 82 80 110 80C138 80 158 104 158 145H62Z" fill="#2835D6" />
+          </g>
+
+          {/* Interactive Shared Counseling Laptop */}
+          <g className="transition-transform duration-500 ease-out group-hover:-translate-y-1">
+            <polygon
+              points="156,110 214,110 224,145 146,145"
+              fill={hovered ? '#EFF6FF' : '#FFFFFF'}
+              stroke={hovered ? '#2835D6' : '#CBD5E1'}
+              strokeWidth="1.6"
+              className="transition-all duration-300"
+            />
+            <line
+              x1="168"
+              y1="122"
+              x2="202"
+              y2="122"
+              stroke="#2835D6"
+              strokeOpacity={hovered ? 0.75 : 0.25}
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="transition-all duration-300"
+            />
+            <line
+              x1="164"
+              y1="131"
+              x2="196"
+              y2="131"
+              stroke="#E31B23"
+              strokeOpacity={hovered ? 0.7 : 0.2}
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="transition-all duration-300"
+            />
+          </g>
+
+          {/* Floating Verified Check Badge Between Advisor & Student */}
+          <g className="gs-svg-origin-center gs-hover-float">
+            <circle
+              cx="220"
+              cy="64"
+              r={hovered ? 17 : 14}
+              fill="#FFFFFF"
+              stroke="#2835D6"
+              strokeOpacity={hovered ? 0.55 : 0.22}
+              strokeWidth="1.5"
+              className="transition-all duration-300"
+            />
+            <path
+              d="M213 64.5L218 69.5L228 59.5"
+              stroke="#2835D6"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+
+          {/* Student Silhouette */}
+          <g className="gs-hover-talk-bob-delay">
+            <circle cx="330" cy="44" r="24" fill="#87CEEB" stroke="#2835D6" strokeOpacity="0.18" strokeWidth="1.2" />
+            <path d="M282 145C282 104 302 80 330 80C358 80 378 104 378 145H282Z" fill="#3B82F6" />
+          </g>
+
+          {/* Desk Surface */}
+          <rect x="20" y="145" width="400" height="14" rx="5" fill="#CBD5E1" />
+        </g>
+      </svg>
+
+      {/* Top Subtle Status Strip */}
+      <div className="relative z-10 px-5 py-3 flex items-center justify-between gap-2 text-[11px] font-bold text-[#0E1E25] border-b border-slate-200/80 bg-white/85 backdrop-blur-xs">
+        <span className="inline-flex items-center gap-2 tracking-wider uppercase text-[#2835D6]">
+          <span
+            className={`w-2 h-2 rounded-full transition-colors duration-300 ${
+              hovered ? 'bg-[#E31B23] animate-pulse' : 'bg-[#2835D6]'
+            }`}
+            aria-hidden="true"
+          />
+          <span>One-on-One Advisory Desk</span>
+        </span>
+        <span className="text-slate-600">3-Stage Readiness</span>
+      </div>
+
+      {/* Bottom Interactive Stage Overlay */}
+      <div className="relative z-10 p-5 md:p-6 bg-gradient-to-t from-white via-white/95 to-transparent text-[#0E1E25] space-y-3">
+        <div>
+          <p className="text-xs text-[#2835D6] font-bold tracking-wide uppercase">
+            {currentStageMeta ? `Stage ${currentStageMeta.code} · ${currentStageMeta.shortLabel}` : 'Student-First Counseling'}
+          </p>
+          <p className="text-sm sm:text-base font-bold mt-0.5">
+            {currentStageMeta
+              ? currentStageMeta.detail
+              : 'Verified Shortlists, Transparent Fee Breakdowns & Mock Visa Preparation'}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-slate-200">
+          {COUNSELING_STAGES.map((stage) => {
+            const isActive = activeStage === stage.id;
+            return (
+              <div
+                key={stage.id}
+                onMouseEnter={() => setActiveStage(stage.id)}
+                onMouseLeave={() => setActiveStage(null)}
+                className={`rounded-xl px-2.5 py-1.5 transition-all duration-200 ${
+                  isActive ? 'bg-[#D8F48C]/55 -translate-y-0.5' : 'hover:bg-[#F5F9E8]'
+                }`}
+              >
+                <p className="text-[10px] font-mono font-bold text-[#2835D6]">STAGE {stage.code}</p>
+                <p className="text-xs font-bold text-[#0E1E25] truncate mt-0.5">{stage.shortLabel}</p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const DestinationArtwork: React.FC<{
   slug: string;
@@ -601,7 +1153,7 @@ export const DestinationArtwork: React.FC<{
     const node = containerRef.current;
     if (!node) return;
 
-    const host = node.closest('article') ?? node;
+    const host = node.closest<HTMLElement>('article, .gs-artwork-card') ?? node;
 
     const handleMove = (e: MouseEvent) => {
       const rect = host.getBoundingClientRect();

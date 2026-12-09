@@ -128,7 +128,7 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ onOpenCounseling }
             {filteredResources.map((res) => (
               <article
                 key={res.id}
-                className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-5 hover:border-[#2835D6]/40 transition-colors"
+                className="group bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between space-y-5 hover:-translate-y-1 hover:border-[#2835D6]/45 hover:shadow-lg transition-all duration-300"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">

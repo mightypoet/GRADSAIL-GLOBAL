@@ -83,7 +83,7 @@ export interface AdminUser {
   role: 'Admin';
 }
 
-const CMS_STORAGE_KEY = 'gradsail_cms_v1';
+const CMS_STORAGE_KEY = 'gradsail_cms_v2';
 
 export function buildDefaultCmsData(): CmsData {
   return {

@@ -266,11 +266,19 @@ export const AdminCoursesTab: React.FC<AdminCoursesTabProps> = ({ cms, onSaveCms
               <input
                 type="text"
                 required
+                list="admin-subject-categories"
                 value={draft.subjectCategory}
                 onChange={(e) => setDraft({ ...draft, subjectCategory: e.target.value })}
                 placeholder="e.g., Data Science & AI"
                 className="w-full px-3 py-2 text-sm rounded-xl border border-slate-200 bg-[#F8F8F6] focus:bg-white outline-none"
               />
+              <datalist id="admin-subject-categories">
+                {Array.from(new Set(cms.courses.map((c) => c.subjectCategory).filter(Boolean))).map(
+                  (cat) => (
+                    <option key={cat} value={cat} />
+                  )
+                )}
+              </datalist>
             </div>
             <div>
               <label className="block text-xs font-bold text-[#0E1E25] mb-1">Duration *</label>

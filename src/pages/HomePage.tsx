@@ -466,7 +466,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
       {/* 3. TWO-COLUMN FEATURE SPLIT: FOR STUDENTS (#87CEEB) & FOR UNIVERSITIES (#F8F8F6) */}
       <section className="py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="bg-[#87CEEB] rounded-3xl p-8 md:p-10 text-[#0E1E25] flex flex-col justify-between space-y-6">
+          <div className="group bg-[#87CEEB] rounded-3xl p-8 md:p-10 text-[#0E1E25] flex flex-col justify-between space-y-6 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
             <div className="space-y-4">
               <GraduationCapVectorIcon className="w-16 h-16" />
               <p className="text-xs font-bold uppercase tracking-wider text-[#0E1E25]/80">
@@ -485,12 +485,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
                 className="inline-flex items-center gap-1.5 px-6 py-3 text-sm font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full transition-colors"
               >
                 <span>Explore Course Finder</span>
-                <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                <ChevronRight className="w-4 h-4 stroke-[2.5] transition-transform duration-300 group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
 
-          <div className="bg-[#F8F8F6] border border-slate-200 rounded-3xl p-8 md:p-10 text-[#0E1E25] flex flex-col justify-between space-y-6">
+          <div className="group bg-[#F8F8F6] border border-slate-200 hover:border-[#2835D6]/40 rounded-3xl p-8 md:p-10 text-[#0E1E25] flex flex-col justify-between space-y-6 hover:-translate-y-1 hover:shadow-xl transition-all duration-300">
             <div className="space-y-4">
               <UniversityBuildingVectorIcon className="w-16 h-16" />
               <p className="text-xs font-bold uppercase tracking-wider text-[#2835D6]">
@@ -674,16 +674,16 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
                 <Link
                   key={item.id}
                   to={`/services/${item.serviceSlug}`}
-                  className="bg-white hover:border-[#2835D6] border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4 transition-colors shadow-2xs"
+                  className="group bg-white hover:border-[#2835D6] border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:-translate-y-1 hover:shadow-lg transition-all duration-300 shadow-2xs"
                 >
                   <div className="space-y-3">
                     <StudentEssentialVectorIcon id={item.id} className="w-11 h-11" />
-                    <h4 className="text-base font-bold text-[#0E1E25]">{item.title}</h4>
+                    <h4 className="text-base font-bold text-[#0E1E25] group-hover:text-[#2835D6] transition-colors">{item.title}</h4>
                     <p className="text-xs text-slate-600 leading-relaxed">{item.description}</p>
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-bold text-[#2835D6]">
                     <span>{item.ctaLabel}</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ChevronRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                   </span>
                 </Link>
               ))}
@@ -1066,7 +1066,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
               {resources.slice(0, 4).map((res) => (
                 <article
                   key={res.id}
-                  className="bg-[#F8F8F6] rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4 hover:border-[#2835D6]/50 transition-colors"
+                  className="group bg-[#F8F8F6] hover:bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4 hover:-translate-y-1 hover:border-[#2835D6]/50 hover:shadow-lg transition-all duration-300"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">

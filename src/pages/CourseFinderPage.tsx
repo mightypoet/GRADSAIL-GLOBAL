@@ -38,15 +38,26 @@ const SUBJECT_FILTERS = [
   'All',
   'STEM',
   'Business & Management',
+  'Finance & FinTech',
+  'Data Science & AI',
   'IT & Technology',
-  'Law',
-  'Healthcare',
+  'Cybersecurity & Cloud',
   'Engineering',
   'Mechanical Engineering',
-  'Data Science & AI',
+  'Robotics & Automation',
+  'Renewable Energy & Sustainability',
+  'Construction & Infrastructure',
+  'Supply Chain & Logistics',
+  'Healthcare',
+  'Biotechnology',
+  'Law',
+  'Digital Marketing & Media',
   'Hospitality',
+  'Culinary Arts',
   'Luxury Management',
   'Fashion & Arts',
+  'Game Design & Cultural Content',
+  'K-Beauty / Cosmetic Science',
   'Korean Studies & Arts',
 ];
 
@@ -343,12 +354,12 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                 return (
                   <article
                     key={course.id}
-                    className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-[#2835D6]/40 transition-colors"
+                    className="group bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:-translate-y-1 hover:border-[#2835D6]/45 hover:shadow-lg transition-all duration-300"
                   >
                     <div>
-                      <div className="relative">
+                      <div className="relative overflow-hidden">
                         <DestinationArtwork slug={course.countrySlug} className="h-32" />
-                        <div className="absolute top-2.5 left-2.5">
+                        <div className="absolute top-2.5 left-2.5 transition-transform duration-300 group-hover:scale-105">
                           <CountryFlagBadge
                             country={course.countrySlug}
                             label={course.country}

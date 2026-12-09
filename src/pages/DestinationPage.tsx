@@ -97,10 +97,10 @@ export const DestinationPage: React.FC<DestinationPageProps> = ({ onOpenCounseli
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm">
-              <div className="relative h-64 lg:h-full min-h-[240px]">
+            <div className="group gs-artwork-card lg:col-span-5 flex flex-col justify-between rounded-2xl overflow-hidden border border-slate-200 hover:border-[#2835D6]/40 bg-white shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+              <div className="relative h-64 lg:h-full min-h-[240px] overflow-hidden">
                 <DestinationArtwork slug={destination.slug} className="h-full" />
-                <div className="absolute top-3.5 left-3.5">
+                <div className="absolute top-3.5 left-3.5 transition-transform duration-300 group-hover:scale-105">
                   <CountryFlagBadge
                     country={destination.slug}
                     label={destination.shortName}
