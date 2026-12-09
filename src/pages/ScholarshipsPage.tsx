@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Search, RotateCcw, Check } from 'lucide-react';
-import { SCHOLARSHIP_CATEGORIES } from '../data/siteContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { CountryFlagBadge } from '../components/CountryFlagBadge';
 import { InlineCounselingForm } from '../components/InlineCounselingForm';
 import { PageSEO } from '../components/PageSEO';
@@ -10,12 +10,21 @@ interface ScholarshipsPageProps {
 }
 
 export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounseling }) => {
+  const { cms } = useSiteData();
+  const scholarships = cms.scholarships;
+  const countryOptions = Array.from(
+    new Set([
+      ...cms.destinations.map((d) => d.name),
+      ...scholarships.map((s) => s.country).filter((c) => c !== 'Multi-Country'),
+    ])
+  );
+
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedCountry, setSelectedCountry] = useState('All');
   const [selectedDegree, setSelectedDegree] = useState('All');
 
-  const filtered = SCHOLARSHIP_CATEGORIES.filter((item) => {
+  const filtered = scholarships.filter((item) => {
     const matchesSearch =
       !searchQuery.trim() ||
       item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -133,12 +142,11 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
                   className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-[#2835D6]"
                 >
                   <option value="All">All Destinations</option>
-                  <option value="United Kingdom">United Kingdom</option>
-                  <option value="Australia">Australia</option>
-                  <option value="Germany">Germany</option>
-                  <option value="Dubai (UAE)">Dubai (UAE)</option>
-                  <option value="France">France</option>
-                  <option value="South Korea">South Korea</option>
+                  {countryOptions.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -155,13 +163,14 @@ export const ScholarshipsPage: React.FC<ScholarshipsPageProps> = ({ onOpenCounse
                   <option value="All">All Degree Levels</option>
                   <option value="Bachelor's">Bachelor&apos;s</option>
                   <option value="Master's">Master&apos;s</option>
+                  <option value="Doctoral / PhD">Doctoral / PhD</option>
                 </select>
               </div>
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-500">
               <span className="tabular-nums">
-                Showing {filtered.length} of {SCHOLARSHIP_CATEGORIES.length} scholarship pathways
+                Showing {filtered.length} of {scholarships.length} scholarship pathways
               </span>
               {(searchQuery || selectedCategory !== 'All' || selectedCountry !== 'All' || selectedDegree !== 'All') && (
                 <button

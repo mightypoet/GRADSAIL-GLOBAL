@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, Download, BookOpen, Check, Printer, X } from 'lucide-react';
-import { RESOURCES, ResourceItem } from '../data/siteContent';
+import { type ResourceItem } from '../data/siteContent';
+import { useSiteData, isSafeExternalOrRelativeUrl } from '../context/SiteDataContext';
 import { ResourceGuideVectorBadge } from '../components/VisualArtwork';
 import { PageSEO } from '../components/PageSEO';
 
@@ -21,6 +22,8 @@ const CATEGORIES = [
 ];
 
 export const ResourcesPage: React.FC<ResourcesPageProps> = ({ onOpenCounseling }) => {
+  const { cms } = useSiteData();
+  const resources = cms.resources;
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -29,14 +32,14 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ onOpenCounseling }
   useEffect(() => {
     const guideSlug = searchParams.get('guide');
     if (guideSlug) {
-      const found = RESOURCES.find((r) => r.slug === guideSlug);
+      const found = resources.find((r) => r.slug === guideSlug);
       if (found) {
         setActiveGuide(found);
       }
     }
-  }, [searchParams]);
+  }, [searchParams, resources]);
 
-  const filteredResources = RESOURCES.filter((item) => {
+  const filteredResources = resources.filter((item) => {
     const matchesCat = selectedCategory === 'All' || item.category === selectedCategory;
     const matchesSearch =
       !searchQuery.trim() ||
@@ -162,7 +165,7 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ onOpenCounseling }
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                   <span className="text-xs text-slate-500">{res.publicationStatus}</span>
                   <div className="flex items-center gap-2">
-                    {res.downloadUrl && (
+                    {res.downloadUrl && isSafeExternalOrRelativeUrl(res.downloadUrl) && (
                       <a
                         href={res.downloadUrl}
                         download
@@ -248,7 +251,7 @@ export const ResourcesPage: React.FC<ResourcesPageProps> = ({ onOpenCounseling }
 
             <div className="px-6 py-4 bg-[#F8F8F6] border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                {activeGuide.downloadUrl && (
+                {activeGuide.downloadUrl && isSafeExternalOrRelativeUrl(activeGuide.downloadUrl) && (
                   <a
                     href={activeGuide.downloadUrl}
                     download

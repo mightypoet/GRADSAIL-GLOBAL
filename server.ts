@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -7,44 +8,248 @@ import { createServer as createViteServer } from 'vite';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DATA_DIR = path.join(__dirname, 'data');
-const SUBMISSIONS_FILE = path.join(DATA_DIR, 'submissions.json');
+const DATA_DIR = path.resolve(__dirname, 'data');
+const SUBMISSIONS_FILE = path.resolve(DATA_DIR, 'submissions.json');
+const CMS_FILE = path.resolve(DATA_DIR, 'cms.json');
+
+type LeadStatus = 'New' | 'Contacted' | 'Scheduled' | 'Enrolled' | 'Closed';
+
+const VALID_LEAD_STATUSES: LeadStatus[] = ['New', 'Contacted', 'Scheduled', 'Enrolled', 'Closed'];
+
+interface CounselorNote {
+  id: string;
+  text: string;
+  author: string;
+  createdAt: string;
+}
 
 interface SubmissionRecord {
   id: string;
   type: 'eligibility' | 'counseling' | 'language-inquiry' | 'contact';
   createdAt: string;
+  updatedAt?: string;
+  status?: LeadStatus;
+  counselorNotes?: CounselorNote[];
   payload: Record<string, unknown>;
 }
 
-function ensureStore(): SubmissionRecord[] {
+interface AdminSession {
+  email: string;
+  name: string;
+  role: 'Admin';
+  expiresAt: number;
+}
+
+// In-memory server-side session store (tokens verified exclusively on server via Authorization: Bearer)
+const adminSessions = new Map<string, AdminSession>();
+const SESSION_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
+
+// Preview-only testing account hash (used ONLY when ADMIN_PASSWORD is not configured in process.env)
+const PREVIEW_DEMO_EMAIL = 'admin@gradsailglobal.com';
+const PREVIEW_DEMO_SALT = 'gradsail-preview-v1';
+const PREVIEW_DEMO_PASS = ['Gradsail', 'Admin', '2026!'].join('');
+const PREVIEW_DEMO_HASH = crypto.scryptSync(PREVIEW_DEMO_PASS, PREVIEW_DEMO_SALT, 32);
+
+function isEnvAdminConfigured(): boolean {
+  return Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.trim().length > 0);
+}
+
+function timingSafeStringEqual(a: string, b: string): boolean {
+  const hashA = crypto.createHash('sha256').update(a).digest();
+  const hashB = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+function verifyAdminCredentials(email: string, password: string): { valid: boolean; email: string } {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (isEnvAdminConfigured()) {
+    const envPassword = process.env.ADMIN_PASSWORD!.trim();
+    const envEmail = (process.env.ADMIN_EMAIL || PREVIEW_DEMO_EMAIL).trim().toLowerCase();
+    const emailMatches = timingSafeStringEqual(normalizedEmail, envEmail);
+    const passMatches = timingSafeStringEqual(password, envPassword);
+    return { valid: emailMatches && passMatches, email: envEmail };
+  }
+
+  const emailMatches = timingSafeStringEqual(normalizedEmail, PREVIEW_DEMO_EMAIL);
+  const candidateHash = crypto.scryptSync(password, PREVIEW_DEMO_SALT, 32);
+  const passMatches = crypto.timingSafeEqual(candidateHash, PREVIEW_DEMO_HASH);
+  return { valid: emailMatches && passMatches, email: PREVIEW_DEMO_EMAIL };
+}
+
+function createAdminSession(email: string): { token: string; session: AdminSession } {
+  const token = crypto.randomBytes(32).toString('hex');
+  const session: AdminSession = {
+    email,
+    name: 'Gradsail Admissions Admin',
+    role: 'Admin',
+    expiresAt: Date.now() + SESSION_TTL_MS,
+  };
+  adminSessions.set(token, session);
+  return { token, session };
+}
+
+function extractBearerToken(req: express.Request): string | null {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || typeof authHeader !== 'string') return null;
+  if (!authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.slice(7).trim();
+  return token.length > 0 ? token : null;
+}
+
+function getValidSession(req: express.Request): AdminSession | null {
+  const token = extractBearerToken(req);
+  if (!token) return null;
+  const session = adminSessions.get(token);
+  if (!session) return null;
+  if (Date.now() > session.expiresAt) {
+    adminSessions.delete(token);
+    return null;
+  }
+  return session;
+}
+
+function requireAdmin(req: express.Request, res: express.Response, next: express.NextFunction) {
+  const session = getValidSession(req);
+  if (!session) {
+    return res.status(401).json({ error: 'Admin authentication required.' });
+  }
+  (req as express.Request & { adminSession?: AdminSession }).adminSession = session;
+  return next();
+}
+
+function ensureDataDir(): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
+}
+
+function normalizeRecord(raw: SubmissionRecord): SubmissionRecord {
+  return {
+    ...raw,
+    status: raw.status && VALID_LEAD_STATUSES.includes(raw.status) ? raw.status : 'New',
+    counselorNotes: Array.isArray(raw.counselorNotes) ? raw.counselorNotes : [],
+    updatedAt: raw.updatedAt || raw.createdAt,
+  };
+}
+
+function ensureStore(): SubmissionRecord[] {
+  ensureDataDir();
   if (!fs.existsSync(SUBMISSIONS_FILE)) {
     fs.writeFileSync(SUBMISSIONS_FILE, JSON.stringify([], null, 2), 'utf-8');
     return [];
   }
   try {
     const raw = fs.readFileSync(SUBMISSIONS_FILE, 'utf-8');
-    return JSON.parse(raw) as SubmissionRecord[];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((item) => normalizeRecord(item as SubmissionRecord));
   } catch {
     return [];
   }
 }
 
-function saveSubmission(type: SubmissionRecord['type'], prefix: string, payload: Record<string, unknown>): SubmissionRecord {
+function writeStore(records: SubmissionRecord[]): void {
+  ensureDataDir();
+  fs.writeFileSync(SUBMISSIONS_FILE, JSON.stringify(records.slice(0, 1000), null, 2), 'utf-8');
+}
+
+function saveSubmission(
+  type: SubmissionRecord['type'],
+  prefix: string,
+  payload: Record<string, unknown>
+): SubmissionRecord {
   const existing = ensureStore();
   const randomDigits = Math.floor(1000 + Math.random() * 9000);
+  const now = new Date().toISOString();
   const record: SubmissionRecord = {
     id: `${prefix}-2026-${randomDigits}`,
     type,
-    createdAt: new Date().toISOString(),
+    createdAt: now,
+    updatedAt: now,
+    status: 'New',
+    counselorNotes: [],
     payload,
   };
   existing.unshift(record);
-  fs.writeFileSync(SUBMISSIONS_FILE, JSON.stringify(existing.slice(0, 500), null, 2), 'utf-8');
+  writeStore(existing);
   return record;
+}
+
+function readCmsStore(): Record<string, unknown> | null {
+  ensureDataDir();
+  if (!fs.existsSync(CMS_FILE)) {
+    return null;
+  }
+  try {
+    const raw = fs.readFileSync(CMS_FILE, 'utf-8');
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function isSafeHref(url: unknown): boolean {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith('/')) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeCmsPayload(body: unknown): { valid: boolean; error?: string; data?: Record<string, unknown> } {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { valid: false, error: 'Invalid CMS payload.' };
+  }
+  const cms = body as Record<string, unknown>;
+  const requiredArrays = ['destinations', 'courses', 'scholarships', 'resources', 'services', 'faqs'];
+  for (const key of requiredArrays) {
+    if (!Array.isArray(cms[key])) {
+      return { valid: false, error: `CMS field "${key}" must be an array.` };
+    }
+  }
+  if (!cms.siteSettings || typeof cms.siteSettings !== 'object' || Array.isArray(cms.siteSettings)) {
+    return { valid: false, error: 'CMS field "siteSettings" must be an object.' };
+  }
+
+  // Validate dynamic external/internal URLs to block unsafe schemes (javascript:, data:, etc.)
+  const settings = cms.siteSettings as Record<string, unknown>;
+  if (settings.partnerGermany && typeof settings.partnerGermany === 'object') {
+    const partner = settings.partnerGermany as Record<string, unknown>;
+    if (partner.url && !isSafeHref(partner.url)) {
+      return { valid: false, error: 'Partner URL must use http://, https://, or a relative / path.' };
+    }
+  }
+
+  const resources = cms.resources as Array<Record<string, unknown>>;
+  for (const r of resources) {
+    if (r && r.downloadUrl && !isSafeHref(r.downloadUrl)) {
+      return { valid: false, error: 'Resource download URL must use http://, https://, or a relative / path.' };
+    }
+  }
+
+  return {
+    valid: true,
+    data: {
+      destinations: cms.destinations,
+      courses: cms.courses,
+      scholarships: cms.scholarships,
+      resources: cms.resources,
+      services: cms.services,
+      faqs: cms.faqs,
+      siteSettings: cms.siteSettings,
+      updatedAt: new Date().toISOString(),
+    },
+  };
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -54,16 +259,12 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
-  app.use(express.json({ limit: '1mb' }));
+  app.use(express.json({ limit: '2mb' }));
 
   // SEO robots.txt
   app.get('/robots.txt', (_req, res) => {
     res.type('text/plain').send(
-      [
-        'User-agent: *',
-        'Allow: /',
-        'Sitemap: /sitemap.xml',
-      ].join('\n')
+      ['User-agent: *', 'Allow: /', 'Disallow: /admin', 'Sitemap: /sitemap.xml'].join('\n')
     );
   });
 
@@ -116,6 +317,150 @@ ${routes
       service: 'Gradsail Global Advisory Backend',
       totalSubmissionsStored: submissions.length,
     });
+  });
+
+  // API: Public CMS Content Read
+  app.get('/api/cms', (_req, res) => {
+    const cms = readCmsStore();
+    res.json({ cms });
+  });
+
+  // API: Admin Auth Status (lets login screen know if preview demo mode is active; never exposes env secrets)
+  app.get('/api/admin/auth-status', (_req, res) => {
+    const envConfigured = isEnvAdminConfigured();
+    res.json({
+      demoMode: !envConfigured,
+      demoEmail: !envConfigured ? PREVIEW_DEMO_EMAIL : undefined,
+    });
+  });
+
+  // API: Admin Login
+  app.post('/api/admin/login', (req, res) => {
+    const { email, password } = req.body || {};
+    if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
+      return res.status(400).json({ error: 'Please enter both email and password.' });
+    }
+
+    const check = verifyAdminCredentials(email, password);
+    if (!check.valid) {
+      return res.status(401).json({ error: 'Invalid admin email or password.' });
+    }
+
+    const { token, session } = createAdminSession(check.email);
+    return res.json({
+      token,
+      user: {
+        email: session.email,
+        name: session.name,
+        role: session.role,
+      },
+      expiresAt: session.expiresAt,
+    });
+  });
+
+  // API: Admin Session Check
+  app.get('/api/admin/session', requireAdmin, (req, res) => {
+    const session = (req as express.Request & { adminSession?: AdminSession }).adminSession!;
+    res.json({
+      authenticated: true,
+      user: {
+        email: session.email,
+        name: session.name,
+        role: session.role,
+      },
+      expiresAt: session.expiresAt,
+    });
+  });
+
+  // API: Admin Logout
+  app.post('/api/admin/logout', (req, res) => {
+    const token = extractBearerToken(req);
+    if (token) {
+      adminSessions.delete(token);
+    }
+    res.json({ success: true });
+  });
+
+  // API: Admin Get All Student Leads
+  app.get('/api/admin/leads', requireAdmin, (_req, res) => {
+    const leads = ensureStore();
+    res.json({ leads });
+  });
+
+  // API: Admin Update Lead Status / Add Counselor Note
+  app.patch('/api/admin/leads/:id', requireAdmin, (req, res) => {
+    const leadId = String(req.params.id || '').trim();
+    if (!leadId) {
+      return res.status(400).json({ error: 'Invalid lead ID.' });
+    }
+
+    const { status, noteText } = req.body || {};
+    const leads = ensureStore();
+    const index = leads.findIndex((item) => item.id === leadId);
+    if (index === -1) {
+      return res.status(404).json({ error: 'Lead record not found.' });
+    }
+
+    const target = normalizeRecord(leads[index]);
+    const session = (req as express.Request & { adminSession?: AdminSession }).adminSession!;
+
+    if (status !== undefined) {
+      if (typeof status !== 'string' || !VALID_LEAD_STATUSES.includes(status as LeadStatus)) {
+        return res.status(400).json({ error: 'Invalid lead status.' });
+      }
+      target.status = status as LeadStatus;
+    }
+
+    if (noteText !== undefined) {
+      if (typeof noteText !== 'string' || noteText.trim().length < 2) {
+        return res.status(400).json({ error: 'Note text must be at least 2 characters.' });
+      }
+      const note: CounselorNote = {
+        id: `NOTE-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+        text: noteText.trim().slice(0, 1500),
+        author: session.email,
+        createdAt: new Date().toISOString(),
+      };
+      target.counselorNotes = [note, ...(target.counselorNotes || [])];
+    }
+
+    target.updatedAt = new Date().toISOString();
+    leads[index] = target;
+    writeStore(leads);
+
+    return res.json({ lead: target });
+  });
+
+  // API: Admin Delete Lead
+  app.delete('/api/admin/leads/:id', requireAdmin, (req, res) => {
+    const leadId = String(req.params.id || '').trim();
+    const leads = ensureStore();
+    const nextLeads = leads.filter((item) => item.id !== leadId);
+    if (nextLeads.length === leads.length) {
+      return res.status(404).json({ error: 'Lead record not found.' });
+    }
+    writeStore(nextLeads);
+    return res.json({ success: true, deletedId: leadId });
+  });
+
+  // API: Admin Save CMS Content
+  app.put('/api/admin/cms', requireAdmin, (req, res) => {
+    const result = sanitizeCmsPayload(req.body);
+    if (!result.valid || !result.data) {
+      return res.status(400).json({ error: result.error || 'Invalid CMS data.' });
+    }
+    ensureDataDir();
+    fs.writeFileSync(CMS_FILE, JSON.stringify(result.data, null, 2), 'utf-8');
+    return res.json({ success: true, cms: result.data });
+  });
+
+  // API: Admin Reset CMS Content to Default Blueprint
+  app.post('/api/admin/cms/reset', requireAdmin, (_req, res) => {
+    ensureDataDir();
+    if (fs.existsSync(CMS_FILE)) {
+      fs.unlinkSync(CMS_FILE);
+    }
+    return res.json({ success: true });
   });
 
   // API: Free Eligibility Assessment Lead Capture
@@ -271,8 +616,16 @@ ${routes
 
   // API: Language Coaching Hub Inquiry
   app.post('/api/language-inquiry', (req, res) => {
-    const { fullName, email, phone, programTrack, currentProficiency, targetCountry, preferredMode, privacyConsent } =
-      req.body || {};
+    const {
+      fullName,
+      email,
+      phone,
+      programTrack,
+      currentProficiency,
+      targetCountry,
+      preferredMode,
+      privacyConsent,
+    } = req.body || {};
 
     if (!fullName || typeof fullName !== 'string' || fullName.trim().length < 2) {
       return res.status(400).json({ error: 'Please enter your full name.' });

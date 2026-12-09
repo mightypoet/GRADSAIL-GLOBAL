@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { COMPREHENSIVE_FAQS } from '../data/siteContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { PageSEO } from '../components/PageSEO';
 
 interface FaqPageProps {
@@ -8,6 +8,7 @@ interface FaqPageProps {
 }
 
 export const FaqPage: React.FC<FaqPageProps> = ({ onOpenCounseling }) => {
+  const { cms } = useSiteData();
   const [openKey, setOpenKey] = useState<string>('0-0');
 
   return (
@@ -35,7 +36,7 @@ export const FaqPage: React.FC<FaqPageProps> = ({ onOpenCounseling }) => {
 
       <section className="py-16 lg:py-20 bg-[#F8F8F6]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          {COMPREHENSIVE_FAQS.map((group, gIdx) => (
+          {cms.faqs.map((group, gIdx) => (
             <div key={group.category} className="space-y-4">
               <h2 className="font-serif-display text-2xl font-bold text-[#0E1E25]">
                 {group.category}

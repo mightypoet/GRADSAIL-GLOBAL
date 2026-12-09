@@ -4,7 +4,8 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { SiteDataProvider } from './context/SiteDataContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CounselingModal } from './components/CounselingModal';
@@ -19,6 +20,7 @@ import { ContactPage } from './pages/ContactPage';
 import { FaqPage } from './pages/FaqPage';
 import { PrivacyPolicyPage, TermsPage } from './pages/LegalPages';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { AdminPage } from './pages/admin/AdminPage';
 
 export interface CounselingOpenOptions {
   defaultCountry?: string;
@@ -27,7 +29,10 @@ export interface CounselingOpenOptions {
   source?: string;
 }
 
-export default function App() {
+function AppShell() {
+  const location = useLocation();
+  const isAdminRoute = location.pathname === '/admin' || location.pathname.startsWith('/admin/');
+
   const [modalOpen, setModalOpen] = useState(false);
   const [modalDefaultCountry, setModalDefaultCountry] = useState<string>('');
   const [modalDefaultLevel, setModalDefaultLevel] = useState<string>('');
@@ -63,6 +68,8 @@ export default function App() {
 
   // Polite dwell-time + scroll-intent trigger (>= 30 seconds + scroll engagement, once per session)
   useEffect(() => {
+    if (isAdminRoute) return;
+
     let hasScrolled = false;
     const onScroll = () => {
       if (window.scrollY > 420) {
@@ -88,57 +95,73 @@ export default function App() {
       window.removeEventListener('scroll', onScroll);
       window.clearTimeout(timer);
     };
-  }, []);
+  }, [isAdminRoute]);
+
+  if (isAdminRoute) {
+    return (
+      <Routes>
+        <Route path="/admin/*" element={<AdminPage />} />
+      </Routes>
+    );
+  }
 
   return (
-    <BrowserRouter>
-      <div className="min-h-screen flex flex-col bg-white text-[#0E1E25]">
-        <Navbar onOpenCounseling={handleOpenCounseling} />
+    <div className="min-h-screen flex flex-col bg-white text-[#0E1E25]">
+      <Navbar onOpenCounseling={handleOpenCounseling} />
 
-        <main className="flex-1">
-          <Routes>
-            <Route path="/" element={<HomePage onOpenCounseling={handleOpenCounseling} />} />
-            <Route
-              path="/course-finder"
-              element={<CourseFinderPage onOpenCounseling={handleOpenCounseling} />}
-            />
-            <Route
-              path="/destinations/:slug"
-              element={<DestinationPage onOpenCounseling={handleOpenCounseling} />}
-            />
-            <Route
-              path="/services/:slug"
-              element={<ServicePage onOpenCounseling={handleOpenCounseling} />}
-            />
-            <Route
-              path="/scholarships"
-              element={<ScholarshipsPage onOpenCounseling={handleOpenCounseling} />}
-            />
-            <Route
-              path="/resources"
-              element={<ResourcesPage onOpenCounseling={handleOpenCounseling} />}
-            />
-            <Route path="/about" element={<AboutPage onOpenCounseling={handleOpenCounseling} />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/faq" element={<FaqPage onOpenCounseling={handleOpenCounseling} />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-            <Route path="/terms" element={<TermsPage />} />
-            <Route path="/404" element={<NotFoundPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </main>
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<HomePage onOpenCounseling={handleOpenCounseling} />} />
+          <Route
+            path="/course-finder"
+            element={<CourseFinderPage onOpenCounseling={handleOpenCounseling} />}
+          />
+          <Route
+            path="/destinations/:slug"
+            element={<DestinationPage onOpenCounseling={handleOpenCounseling} />}
+          />
+          <Route
+            path="/services/:slug"
+            element={<ServicePage onOpenCounseling={handleOpenCounseling} />}
+          />
+          <Route
+            path="/scholarships"
+            element={<ScholarshipsPage onOpenCounseling={handleOpenCounseling} />}
+          />
+          <Route
+            path="/resources"
+            element={<ResourcesPage onOpenCounseling={handleOpenCounseling} />}
+          />
+          <Route path="/about" element={<AboutPage onOpenCounseling={handleOpenCounseling} />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/faq" element={<FaqPage onOpenCounseling={handleOpenCounseling} />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/404" element={<NotFoundPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
 
-        <Footer onOpenCounseling={handleOpenCounseling} />
+      <Footer onOpenCounseling={handleOpenCounseling} />
 
-        <CounselingModal
-          isOpen={modalOpen}
-          onClose={handleCloseCounseling}
-          defaultCountry={modalDefaultCountry}
-          defaultLevel={modalDefaultLevel}
-          defaultSubject={modalDefaultSubject}
-          sourcePage={modalSource}
-        />
-      </div>
-    </BrowserRouter>
+      <CounselingModal
+        isOpen={modalOpen}
+        onClose={handleCloseCounseling}
+        defaultCountry={modalDefaultCountry}
+        defaultLevel={modalDefaultLevel}
+        defaultSubject={modalDefaultSubject}
+        sourcePage={modalSource}
+      />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <SiteDataProvider>
+      <BrowserRouter>
+        <AppShell />
+      </BrowserRouter>
+    </SiteDataProvider>
   );
 }

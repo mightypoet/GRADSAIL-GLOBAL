@@ -90,6 +90,15 @@
   }
 }
 
+@keyframes gs-float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
 .gs-svg-origin-center {
   transform-box: fill-box;
   transform-origin: center;
@@ -119,6 +128,10 @@
   animation: gs-beacon-pulse 2.2s ease-in-out infinite;
 }
 
+.group:hover .gs-hover-float {
+  animation: gs-float-gentle 2.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-gs-marquee,
   .group:hover .gs-hover-compass-spin,
@@ -126,7 +139,8 @@
   .group:hover .gs-hover-sail-sway,
   .group:hover .gs-hover-wave-drift,
   .group:hover .gs-hover-wave-drift-slow,
-  .group:hover .gs-hover-beacon {
+  .group:hover .gs-hover-beacon,
+  .group:hover .gs-hover-float {
     animation: none;
   }
   *, ::before, ::after {

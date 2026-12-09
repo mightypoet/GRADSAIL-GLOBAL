@@ -546,74 +546,375 @@ export const DestinationArtwork: React.FC<{
   slug: string;
   className?: string;
 }> = ({ slug, className = 'h-48' }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const sunLayerRef = useRef<SVGGElement>(null);
+  const sailLayerRef = useRef<SVGGElement>(null);
+  const landmarkLayerRef = useRef<SVGGElement>(null);
+
+  const targetOffset = useRef({ x: 0, y: 0 });
+  const currentOffset = useRef({ x: 0, y: 0 });
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const animateParallax = () => {
+      const dx = targetOffset.current.x - currentOffset.current.x;
+      const dy = targetOffset.current.y - currentOffset.current.y;
+
+      currentOffset.current.x += dx * 0.12;
+      currentOffset.current.y += dy * 0.12;
+
+      const cx = currentOffset.current.x;
+      const cy = currentOffset.current.y;
+
+      if (sunLayerRef.current) {
+        sunLayerRef.current.setAttribute(
+          'transform',
+          `translate(${(-cx * 6).toFixed(2)}, ${(-cy * 4).toFixed(2)})`
+        );
+      }
+      if (sailLayerRef.current) {
+        sailLayerRef.current.setAttribute(
+          'transform',
+          `translate(${(cx * 5).toFixed(2)}, ${(cy * 3).toFixed(2)})`
+        );
+      }
+      if (landmarkLayerRef.current) {
+        landmarkLayerRef.current.setAttribute(
+          'transform',
+          `translate(${(cx * 9).toFixed(2)}, ${(cy * 4).toFixed(2)})`
+        );
+      }
+
+      if (Math.abs(dx) > 0.002 || Math.abs(dy) > 0.002) {
+        rafRef.current = window.requestAnimationFrame(animateParallax);
+      } else {
+        rafRef.current = null;
+      }
+    };
+
+    const startLoop = () => {
+      if (rafRef.current === null) {
+        rafRef.current = window.requestAnimationFrame(animateParallax);
+      }
+    };
+
+    const node = containerRef.current;
+    if (!node) return;
+
+    const host = node.closest('article') ?? node;
+
+    const handleMove = (e: MouseEvent) => {
+      const rect = host.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      targetOffset.current = {
+        x: Math.max(-1, Math.min(1, nx)),
+        y: Math.max(-1, Math.min(1, ny)),
+      };
+      startLoop();
+    };
+
+    const handleLeave = () => {
+      targetOffset.current = { x: 0, y: 0 };
+      startLoop();
+    };
+
+    host.addEventListener('mousemove', handleMove);
+    host.addEventListener('mouseleave', handleLeave);
+
+    return () => {
+      host.removeEventListener('mousemove', handleMove);
+      host.removeEventListener('mouseleave', handleLeave);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
+
   const renderLandmark = () => {
     switch (slug) {
       case 'united-kingdom':
         return (
           <g>
-            <path d="M90 155C90 118 122 92 160 92C198 92 230 118 230 155H90Z" fill="#2835D6" fillOpacity="0.85" stroke="#FFFFFF" strokeWidth="1.5" />
-            <rect x="78" y="155" width="164" height="45" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
-            <rect x="280" y="58" width="42" height="142" fill="#2835D6" stroke="#FFFFFF" strokeWidth="1.5" />
-            <polygon points="301,24 278,58 324,58" fill="#E31B23" />
-            <circle cx="301" cy="86" r="11" fill="#D8F48C" />
+            {/* St. Paul's Dome */}
+            <g className="transition-transform duration-500 ease-out group-hover:-translate-y-1">
+              <path
+                d="M90 155C90 118 122 92 160 92C198 92 230 118 230 155H90Z"
+                fill="#2835D6"
+                fillOpacity="0.85"
+                stroke="#FFFFFF"
+                strokeWidth="1.5"
+                className="transition-all duration-500 group-hover:fill-[#1E28B5]"
+              />
+              <rect
+                x="78"
+                y="155"
+                width="164"
+                height="45"
+                fill="#FFFFFF"
+                stroke="#CBD5E1"
+                strokeWidth="1.2"
+              />
+              {[100, 128, 156, 184, 212].map((wx) => (
+                <rect
+                  key={wx}
+                  x={wx}
+                  y="165"
+                  width="8"
+                  height="24"
+                  rx="4"
+                  fill="#DBEAFE"
+                  className="transition-colors duration-500 group-hover:fill-[#D8F48C]"
+                />
+              ))}
+            </g>
+            {/* Big Ben Clock Tower */}
+            <g className="transition-transform duration-500 ease-out group-hover:-translate-y-2">
+              <rect x="280" y="58" width="42" height="142" fill="#2835D6" stroke="#FFFFFF" strokeWidth="1.5" />
+              <polygon points="301,24 278,58 324,58" fill="#E31B23" />
+              <circle
+                cx="301"
+                cy="86"
+                r="14"
+                fill="#D8F48C"
+                fillOpacity="0.35"
+                className="gs-svg-origin-center gs-hover-beacon"
+              />
+              <circle cx="301" cy="86" r="11" fill="#D8F48C" stroke="#FFFFFF" strokeWidth="1.2" />
+              {/* Clock hands rotating on hover */}
+              <g className="gs-svg-origin-center transition-transform duration-700 ease-out group-hover:rotate-90">
+                <line x1="301" y1="86" x2="301" y2="79" stroke="#0E1E25" strokeWidth="1.8" strokeLinecap="round" />
+                <line x1="301" y1="86" x2="307" y2="86" stroke="#E31B23" strokeWidth="1.5" strokeLinecap="round" />
+              </g>
+            </g>
           </g>
         );
       case 'australia':
         return (
           <g>
-            <path d="M40 190C95 130 175 130 230 190" stroke="#2835D6" strokeOpacity="0.45" strokeWidth="2.5" fill="none" />
-            <path d="M210 195C218 130 250 96 285 88C276 135 270 168 265 195H210Z" fill="#FFFFFF" stroke="#2835D6" strokeWidth="1.5" />
-            <path d="M252 195C262 140 292 110 325 104C316 144 308 172 302 195H252Z" fill="#87CEEB" stroke="#2835D6" strokeWidth="1.5" />
-            <path d="M294 195C302 155 324 132 348 128C342 156 336 178 332 195H294Z" fill="#D8F48C" stroke="#2835D6" strokeWidth="1.2" />
+            {/* Harbour Bridge Arch */}
+            <path
+              d="M40 190C95 130 175 130 230 190"
+              stroke="#2835D6"
+              strokeOpacity="0.5"
+              strokeWidth="2.5"
+              fill="none"
+              className="transition-all duration-500 group-hover:stroke-[#1E28B5]"
+            />
+            <path
+              d="M65 190C105 148 165 148 205 190"
+              stroke="#87CEEB"
+              strokeOpacity="0.55"
+              strokeWidth="1.5"
+              strokeDasharray="4 4"
+              fill="none"
+            />
+            {/* Opera House Billowing Sails */}
+            <g className="gs-svg-origin-center gs-hover-sail-sway">
+              <path
+                d="M210 195C218 130 250 96 285 88C276 135 270 168 265 195H210Z"
+                fill="#FFFFFF"
+                stroke="#2835D6"
+                strokeWidth="1.5"
+                className="transition-transform duration-500 group-hover:-translate-y-1.5"
+              />
+              <path
+                d="M252 195C262 140 292 110 325 104C316 144 308 172 302 195H252Z"
+                fill="#87CEEB"
+                stroke="#2835D6"
+                strokeWidth="1.5"
+                className="transition-transform duration-500 group-hover:-translate-y-2"
+              />
+              <path
+                d="M294 195C302 155 324 132 348 128C342 156 336 178 332 195H294Z"
+                fill="#D8F48C"
+                stroke="#2835D6"
+                strokeWidth="1.2"
+                className="transition-transform duration-500 group-hover:-translate-y-2.5"
+              />
+            </g>
           </g>
         );
       case 'germany':
         return (
           <g>
-            <rect x="75" y="102" width="210" height="14" fill="#D8F48C" stroke="#2835D6" strokeWidth="1.2" />
-            <rect x="95" y="84" width="170" height="18" fill="#2835D6" />
-            <rect x="92" y="116" width="14" height="84" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1" />
-            <rect x="132" y="116" width="14" height="84" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1" />
-            <rect x="172" y="116" width="14" height="84" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1" />
-            <rect x="212" y="116" width="14" height="84" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1" />
-            <rect x="252" y="116" width="14" height="84" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="1" />
-            <circle cx="332" cy="140" r="34" stroke="#2835D6" strokeOpacity="0.4" strokeWidth="1.5" strokeDasharray="4 4" />
+            {/* Brandenburg Gate */}
+            <g className="transition-transform duration-500 ease-out group-hover:-translate-y-1">
+              <rect
+                x="75"
+                y="102"
+                width="210"
+                height="14"
+                fill="#D8F48C"
+                stroke="#2835D6"
+                strokeWidth="1.2"
+                className="transition-transform duration-500 group-hover:-translate-y-1"
+              />
+              <rect
+                x="95"
+                y="84"
+                width="170"
+                height="18"
+                fill="#2835D6"
+                className="transition-transform duration-500 group-hover:-translate-y-1.5"
+              />
+              <rect x="166" y="70" width="28" height="14" rx="2" fill="#E31B23" className="transition-transform duration-500 group-hover:-translate-y-2" />
+              {[92, 132, 172, 212, 252].map((cx) => (
+                <rect
+                  key={cx}
+                  x={cx}
+                  y="116"
+                  width="14"
+                  height="84"
+                  fill="#FFFFFF"
+                  stroke="#94A3B8"
+                  strokeWidth="1"
+                  className="transition-colors duration-500 group-hover:stroke-[#2835D6]"
+                />
+              ))}
+            </g>
+            {/* Spinning Engineering Compass Ring */}
+            <g className="gs-svg-origin-center gs-hover-compass-spin">
+              <circle
+                cx="332"
+                cy="140"
+                r="34"
+                stroke="#2835D6"
+                strokeOpacity="0.5"
+                strokeWidth="1.6"
+                strokeDasharray="5 5"
+              />
+              <circle cx="332" cy="140" r="18" stroke="#87CEEB" strokeWidth="1.5" strokeDasharray="8 6" />
+            </g>
+            <circle cx="332" cy="140" r="4" fill="#E31B23" />
           </g>
         );
       case 'dubai-uae':
         return (
           <g>
-            <polygon points="150,24 138,195 162,195" fill="#2835D6" />
-            <rect x="126" y="95" width="48" height="100" fill="#87CEEB" stroke="#2835D6" strokeWidth="1.2" />
-            <rect x="112" y="135" width="76" height="60" fill="#FFFFFF" stroke="#2835D6" strokeWidth="1.2" />
-            <ellipse cx="285" cy="148" rx="46" ry="30" stroke="#2835D6" strokeWidth="3" fill="#FFFFFF" />
-            <ellipse cx="285" cy="148" rx="26" ry="15" stroke="#87CEEB" strokeWidth="2" fill="#EFF6FF" />
+            {/* Burj Khalifa */}
+            <g className="transition-transform duration-500 ease-out group-hover:-translate-y-2">
+              <circle
+                cx="150"
+                cy="24"
+                r="9"
+                fill="#E31B23"
+                fillOpacity="0.28"
+                className="gs-svg-origin-center gs-hover-beacon"
+              />
+              <circle cx="150" cy="24" r="3" fill="#E31B23" />
+              <polygon points="150,24 138,195 162,195" fill="#2835D6" />
+              <rect x="126" y="95" width="48" height="100" fill="#87CEEB" stroke="#2835D6" strokeWidth="1.2" />
+              <rect x="112" y="135" width="76" height="60" fill="#FFFFFF" stroke="#2835D6" strokeWidth="1.2" />
+            </g>
+            {/* Museum of the Future floating torus */}
+            <g className="gs-svg-origin-center gs-hover-float">
+              <ellipse
+                cx="285"
+                cy="148"
+                rx="46"
+                ry="30"
+                stroke="#2835D6"
+                strokeWidth="3"
+                fill="#FFFFFF"
+                className="transition-all duration-500 group-hover:stroke-[#1E28B5]"
+              />
+              <ellipse
+                cx="285"
+                cy="148"
+                rx="26"
+                ry="15"
+                stroke="#87CEEB"
+                strokeWidth="2"
+                fill="#EFF6FF"
+                className="transition-colors duration-500 group-hover:fill-[#D8F48C]/55"
+              />
+            </g>
           </g>
         );
       case 'france':
         return (
           <g>
-            <path d="M145 32L110 195H132L145 140L158 195H180L145 32Z" fill="#2835D6" />
-            <path d="M235 155C235 122 262 98 295 98C328 98 355 122 355 155H235Z" fill="#87CEEB" stroke="#2835D6" strokeWidth="1.4" />
-            <rect x="225" y="155" width="140" height="40" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+            {/* Eiffel Tower with pulsing top beacon */}
+            <g className="transition-transform duration-500 ease-out group-hover:-translate-y-2">
+              <circle
+                cx="145"
+                cy="32"
+                r="10"
+                fill="#E31B23"
+                fillOpacity="0.3"
+                className="gs-svg-origin-center gs-hover-beacon"
+              />
+              <circle cx="145" cy="32" r="3.2" fill="#E31B23" />
+              <path d="M145 32L110 195H132L145 140L158 195H180L145 32Z" fill="#2835D6" />
+              <line x1="127" y1="122" x2="163" y2="122" stroke="#D8F48C" strokeWidth="2.4" />
+              <line x1="134" y1="88" x2="156" y2="88" stroke="#FFFFFF" strokeWidth="1.8" />
+            </g>
+            {/* Grand Palais / Panthéon Dome */}
+            <g className="transition-transform duration-500 ease-out group-hover:-translate-y-1">
+              <path
+                d="M235 155C235 122 262 98 295 98C328 98 355 122 355 155H235Z"
+                fill="#87CEEB"
+                stroke="#2835D6"
+                strokeWidth="1.4"
+                className="transition-colors duration-500 group-hover:fill-[#D8F48C]/75"
+              />
+              <rect x="225" y="155" width="140" height="40" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+            </g>
           </g>
         );
       case 'south-korea':
       default:
         return (
           <g>
-            <path d="M68 138C115 118 175 118 222 138L206 154H84L68 138Z" fill="#2835D6" />
-            <rect x="92" y="154" width="106" height="42" fill="#FFFFFF" stroke="#2835D6" strokeWidth="1.2" />
-            <rect x="288" y="46" width="16" height="150" fill="#87CEEB" stroke="#2835D6" strokeWidth="1.2" />
-            <rect x="274" y="76" width="44" height="18" rx="4" fill="#E31B23" />
-            <line x1="296" y1="22" x2="296" y2="46" stroke="#2835D6" strokeWidth="2" />
+            {/* Gyeongbokgung Hanok Palace */}
+            <g className="transition-transform duration-500 ease-out group-hover:-translate-y-1">
+              <path d="M68 138C115 118 175 118 222 138L206 154H84L68 138Z" fill="#2835D6" />
+              <rect x="92" y="154" width="106" height="42" fill="#FFFFFF" stroke="#2835D6" strokeWidth="1.2" />
+              <rect
+                x="133"
+                y="166"
+                width="24"
+                height="30"
+                rx="12"
+                fill="#DBEAFE"
+                className="transition-colors duration-500 group-hover:fill-[#D8F48C]"
+              />
+            </g>
+            {/* N Seoul Tower with pulsing broadcast beacon */}
+            <g className="transition-transform duration-500 ease-out group-hover:-translate-y-2">
+              <circle
+                cx="296"
+                cy="22"
+                r="10"
+                fill="#E31B23"
+                fillOpacity="0.32"
+                className="gs-svg-origin-center gs-hover-beacon"
+              />
+              <circle cx="296" cy="22" r="3.2" fill="#E31B23" />
+              <line x1="296" y1="22" x2="296" y2="46" stroke="#2835D6" strokeWidth="2" />
+              <rect x="288" y="46" width="16" height="150" fill="#87CEEB" stroke="#2835D6" strokeWidth="1.2" />
+              <rect
+                x="274"
+                y="76"
+                width="44"
+                height="18"
+                rx="4"
+                fill="#E31B23"
+                className="transition-transform duration-500 group-hover:scale-x-105 gs-svg-origin-center"
+              />
+            </g>
           </g>
         );
     }
   };
 
   return (
-    <div className={`relative w-full overflow-hidden bg-[#EFF6FF] border-b border-slate-100 ${className}`}>
+    <div
+      ref={containerRef}
+      className={`relative w-full overflow-hidden bg-[#EFF6FF] border-b border-slate-100 ${className}`}
+    >
       <svg
         viewBox="0 0 420 220"
         fill="none"
@@ -628,12 +929,66 @@ export const DestinationArtwork: React.FC<{
             <stop offset="100%" stopColor="#DBEAFE" />
           </linearGradient>
         </defs>
+
         <rect width="420" height="220" fill={`url(#grad-light-${slug})`} />
-        <circle cx="350" cy="54" r="62" fill="#D8F48C" fillOpacity="0.45" />
-        <path d="M340 195C360 135 375 88 390 52C405 100 410 148 398 195H340Z" fill="#87CEEB" fillOpacity="0.35" />
-        {renderLandmark()}
+
+        {/* Parallax Sun Halo & Subtle Orbit Ring */}
+        <g ref={sunLayerRef}>
+          <g className="gs-svg-origin-center gs-hover-compass-spin">
+            <circle
+              cx="350"
+              cy="54"
+              r="76"
+              stroke="#2835D6"
+              strokeOpacity="0.16"
+              strokeWidth="1.2"
+              strokeDasharray="4 6"
+            />
+          </g>
+          <circle
+            cx="350"
+            cy="54"
+            r="62"
+            fill="#D8F48C"
+            fillOpacity="0.48"
+            className="gs-svg-origin-center transition-all duration-500 ease-out group-hover:scale-110 group-hover:fill-[#D8F48C]"
+          />
+        </g>
+
+        {/* Parallax Swelling Background Sail */}
+        <g ref={sailLayerRef}>
+          <g className="gs-svg-origin-center gs-hover-sail-sway">
+            <path
+              d="M340 195C360 135 375 88 390 52C405 100 410 148 398 195H340Z"
+              fill="#87CEEB"
+              fillOpacity="0.38"
+              className="transition-all duration-500 group-hover:fill-[#60B6E5]"
+            />
+          </g>
+        </g>
+
+        {/* Parallax Country Landmark */}
+        <g ref={landmarkLayerRef}>{renderLandmark()}</g>
+
+        {/* Drifting Horizon Waterline */}
         <path d="M0 195H420V220H0V195Z" fill="#F8FAFC" />
-        <path d="M0 195C140 185 280 205 420 192" stroke="#2835D6" strokeOpacity="0.25" strokeWidth="1.5" />
+        <g className="gs-hover-wave-drift">
+          <path
+            d="M-24 195C130 184 280 206 444 192"
+            stroke="#2835D6"
+            strokeOpacity="0.35"
+            strokeWidth="1.8"
+            className="transition-colors duration-300 group-hover:stroke-[#2835D6]"
+          />
+        </g>
+        <g className="gs-hover-wave-drift-slow">
+          <path
+            d="M-24 207C150 199 290 215 444 204"
+            stroke="#87CEEB"
+            strokeOpacity="0.55"
+            strokeWidth="1.4"
+          />
+        </g>
       </svg>
     </div>
   );

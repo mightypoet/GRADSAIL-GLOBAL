@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { Check, ChevronDown, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
-import { SERVICES, LANGUAGE_PATHWAYS, SITE_CONFIG } from '../data/siteContent';
+import { LANGUAGE_PATHWAYS } from '../data/siteContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { InlineCounselingForm } from '../components/InlineCounselingForm';
 import { PageSEO } from '../components/PageSEO';
 
@@ -11,7 +12,9 @@ interface ServicePageProps {
 
 export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) => {
   const { slug } = useParams<{ slug: string }>();
-  const service = SERVICES.find((s) => s.slug === slug);
+  const { cms } = useSiteData();
+  const services = cms.services;
+  const service = services.find((s) => s.slug === slug);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [checkedItems, setCheckedItems] = useState<Record<number, boolean>>({});
 
@@ -553,7 +556,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ onOpenCounseling }) =>
               Explore All Six Gradsail Services
             </h3>
             <div className="space-y-2.5">
-              {SERVICES.map((s) => (
+              {services.map((s) => (
                 <Link
                   key={s.slug}
                   to={`/services/${s.slug}`}

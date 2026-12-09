@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ChevronDown, Check, ArrowRight, BookOpen } from 'lucide-react';
-import { DESTINATIONS, RESOURCES } from '../data/siteContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { DestinationArtwork } from '../components/VisualArtwork';
 import { CountryFlagBadge } from '../components/CountryFlagBadge';
 import { InlineCounselingForm } from '../components/InlineCounselingForm';
@@ -13,7 +13,8 @@ interface DestinationPageProps {
 
 export const DestinationPage: React.FC<DestinationPageProps> = ({ onOpenCounseling }) => {
   const { slug } = useParams<{ slug: string }>();
-  const destination = DESTINATIONS.find((d) => d.slug === slug);
+  const { cms } = useSiteData();
+  const destination = cms.destinations.find((d) => d.slug === slug);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({});
 
@@ -25,7 +26,7 @@ export const DestinationPage: React.FC<DestinationPageProps> = ({ onOpenCounseli
     setCheckedSteps((prev) => ({ ...prev, [index]: !prev[index] }));
   };
 
-  const relatedResources = RESOURCES.filter(
+  const relatedResources = cms.resources.filter(
     (r) =>
       r.targetCountry.includes(destination.shortName) ||
       r.targetCountry.includes(destination.name) ||

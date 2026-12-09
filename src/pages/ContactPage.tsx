@@ -2,9 +2,18 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { PageSEO } from '../components/PageSEO';
 
 export const ContactPage: React.FC = () => {
+  const { cms } = useSiteData();
+  const contactSettings = cms.siteSettings.contact;
+  const countriesList = Array.from(
+    new Set([
+      ...cms.destinations.map((d) => (d.name === 'Dubai (UAE)' ? 'Dubai / UAE' : d.name)),
+      ...SITE_CONFIG.countriesList,
+    ])
+  );
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -107,23 +116,30 @@ export const ContactPage: React.FC = () => {
               <div className="space-y-4 text-sm">
                 <div className="p-4 rounded-xl bg-[#F8F8F6] border border-slate-200/80">
                   <p className="text-xs font-semibold text-slate-800">Counseling Schedule</p>
-                  <p className="text-xs text-slate-600 mt-1">{SITE_CONFIG.contact.counselingHours}</p>
+                  <p className="text-xs text-slate-600 mt-1">
+                    {contactSettings.counselingHours || SITE_CONFIG.contact.counselingHours}
+                  </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-[#F8F8F6] border border-slate-200/80">
-                  <p className="text-xs font-semibold text-slate-800">Official Email &amp; Phone Configuration</p>
-                  <p className="text-xs text-slate-600 mt-1">
-                    {SITE_CONFIG.contact.emailPlaceholder}
+                <div className="p-4 rounded-xl bg-[#F8F8F6] border border-slate-200/80 space-y-1.5">
+                  <p className="text-xs font-semibold text-slate-800">Official Email &amp; Phone</p>
+                  <p className="text-xs text-slate-700 font-medium">
+                    {contactSettings.email || SITE_CONFIG.contact.emailPlaceholder}
                   </p>
-                  <p className="text-xs text-slate-600 mt-1">
-                    {SITE_CONFIG.contact.phonePlaceholder}
+                  <p className="text-xs text-slate-700 font-medium">
+                    {contactSettings.phone || SITE_CONFIG.contact.phonePlaceholder}
                   </p>
+                  {contactSettings.whatsapp && (
+                    <p className="text-xs text-slate-600">
+                      WhatsApp Desk: <span className="font-medium text-slate-800">{contactSettings.whatsapp}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div className="p-4 rounded-xl bg-[#F8F8F6] border border-slate-200/80">
                   <p className="text-xs font-semibold text-slate-800">Office Location</p>
                   <p className="text-xs text-slate-600 mt-1">
-                    {SITE_CONFIG.contact.officePlaceholder}
+                    {contactSettings.officeAddress || SITE_CONFIG.contact.officePlaceholder}
                   </p>
                 </div>
               </div>
@@ -250,7 +266,7 @@ export const ContactPage: React.FC = () => {
                         className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-[#2835D6]"
                       >
                         <option value="">Select Country</option>
-                        {SITE_CONFIG.countriesList.map((c) => (
+                        {countriesList.map((c) => (
                           <option key={c} value={c}>
                             {c}
                           </option>

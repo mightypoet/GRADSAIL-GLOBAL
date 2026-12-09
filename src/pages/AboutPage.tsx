@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ArrowRight } from 'lucide-react';
-import { SERVICES, DESTINATIONS, JOURNEY_STEPS, SITE_CONFIG } from '../data/siteContent';
+import { JOURNEY_STEPS } from '../data/siteContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { CounselingSessionIllustration } from '../components/VisualArtwork';
 import { PageSEO } from '../components/PageSEO';
 
@@ -10,6 +11,9 @@ interface AboutPageProps {
 }
 
 export const AboutPage: React.FC<AboutPageProps> = ({ onOpenCounseling }) => {
+  const { cms } = useSiteData();
+  const { destinations, services, siteSettings } = cms;
+
   return (
     <div>
       <PageSEO
@@ -22,13 +26,13 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenCounseling }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl space-y-4">
             <p className="text-xs font-bold text-[#2835D6] tracking-wider">
-              ABOUT {SITE_CONFIG.brandName}
+              ABOUT {siteSettings.brandName}
             </p>
             <h1 className="font-serif-display text-3xl sm:text-5xl font-bold tracking-tight text-[#0E1E25]">
               Honest, Student-Centric Overseas Education Advisory
             </h1>
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-              {SITE_CONFIG.brandPromise} — {SITE_CONFIG.tagline}.
+              {siteSettings.brandPromise} — {siteSettings.tagline}.
             </p>
           </div>
         </div>
@@ -133,10 +137,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenCounseling }) => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
             <div className="space-y-4">
               <h3 className="font-serif-display text-xl font-bold text-[#0E1E25]">
-                Six Global Study Destinations
+                Global Study Destinations ({destinations.length})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {DESTINATIONS.map((d) => (
+                {destinations.map((d) => (
                   <Link
                     key={d.slug}
                     to={`/destinations/${d.slug}`}
@@ -154,10 +158,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onOpenCounseling }) => {
 
             <div className="space-y-4">
               <h3 className="font-serif-display text-xl font-bold text-[#0E1E25]">
-                Six End-to-End Student Services
+                End-to-End Student Services ({services.length})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {SERVICES.map((s) => (
+                {services.map((s) => (
                   <Link
                     key={s.slug}
                     to={`/services/${s.slug}`}

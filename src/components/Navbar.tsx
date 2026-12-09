@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Menu, X, Search, ArrowRight } from 'lucide-react';
-import { DESTINATIONS, SERVICES, SITE_CONFIG } from '../data/siteContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { CountryFlag } from './CountryFlagBadge';
 import headerLogoImg from '../assets/images/regenerated_image_1796761871917.jpg';
 import type { CounselingOpenOptions } from '../App';
@@ -38,6 +38,43 @@ const STUDENT_ESSENTIALS_SLUGS = [
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
+  const { cms } = useSiteData();
+  const destinations = cms.destinations;
+  const services = cms.services;
+
+  const destinationGroups = [
+    {
+      region: 'Europe',
+      items: destinations.filter(
+        (d) =>
+          DESTINATION_GROUPS[0].slugs.includes(d.slug) ||
+          (!DESTINATION_GROUPS[1].slugs.includes(d.slug) &&
+            !DESTINATION_GROUPS[2].slugs.includes(d.slug) &&
+            /europe/i.test(d.regionLabel))
+      ),
+    },
+    {
+      region: 'Asia-Pacific',
+      items: destinations.filter(
+        (d) =>
+          DESTINATION_GROUPS[1].slugs.includes(d.slug) ||
+          (!DESTINATION_GROUPS[0].slugs.includes(d.slug) &&
+            !DESTINATION_GROUPS[2].slugs.includes(d.slug) &&
+            /asia|pacific|oceania/i.test(d.regionLabel))
+      ),
+    },
+    {
+      region: 'Middle East & Global',
+      items: destinations.filter(
+        (d) =>
+          DESTINATION_GROUPS[2].slugs.includes(d.slug) ||
+          (!DESTINATION_GROUPS[0].slugs.includes(d.slug) &&
+            !DESTINATION_GROUPS[1].slugs.includes(d.slug) &&
+            !/europe|asia|pacific|oceania/i.test(d.regionLabel))
+      ),
+    },
+  ];
+
   const [openDropdown, setOpenDropdown] = useState<
     'destinations' | 'services' | 'resources' | 'about' | null
   >(null);
@@ -168,15 +205,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
                 aria-label="Study Destinations by Region"
               >
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl p-5 grid grid-cols-3 gap-5">
-                  {DESTINATION_GROUPS.map((group) => (
+                  {destinationGroups.map((group) => (
                     <div key={group.region} className="space-y-2.5">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-[#2835D6] pb-1 border-b border-slate-100">
                         {group.region}
                       </p>
                       <div className="space-y-1.5">
-                        {group.slugs.map((slug) => {
-                          const dest = DESTINATIONS.find((d) => d.slug === slug);
-                          if (!dest) return null;
+                        {group.items.map((dest) => {
                           const destPath = `/destinations/${dest.slug}`;
                           const active = isActive(destPath);
                           return (
@@ -261,7 +296,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
                     </p>
                     <div className="space-y-1.5">
                       {CORE_ADVISORY_SLUGS.map((slug) => {
-                        const svc = SERVICES.find((s) => s.slug === slug);
+                        const svc = services.find((s) => s.slug === slug);
                         if (!svc) return null;
                         const active = isActive(`/services/${svc.slug}`);
                         return (
@@ -291,7 +326,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
                     </p>
                     <div className="space-y-1.5">
                       {STUDENT_ESSENTIALS_SLUGS.map((slug) => {
-                        const svc = SERVICES.find((s) => s.slug === slug);
+                        const svc = services.find((s) => s.slug === slug);
                         if (!svc) return null;
                         const active = isActive(`/services/${svc.slug}`);
                         return (
@@ -533,7 +568,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
             </button>
             {mobileSection === 'destinations' && (
               <div className="pl-3 pr-2 py-1 space-y-1 ml-2 mt-1">
-                {DESTINATIONS.map((dest) => (
+                {destinations.map((dest) => (
                   <Link
                     key={dest.slug}
                     to={`/destinations/${dest.slug}`}
@@ -565,7 +600,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenCounseling }) => {
             </button>
             {mobileSection === 'services' && (
               <div className="pl-3 pr-2 py-1 space-y-1 ml-2 mt-1">
-                {SERVICES.map((svc) => (
+                {services.map((svc) => (
                   <Link
                     key={svc.slug}
                     to={`/services/${svc.slug}`}

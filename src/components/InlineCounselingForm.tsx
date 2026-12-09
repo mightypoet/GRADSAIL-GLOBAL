@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteContent';
+import { useSiteData } from '../context/SiteDataContext';
 
 interface InlineCounselingFormProps {
   defaultCountry?: string;
@@ -18,6 +19,13 @@ export const InlineCounselingForm: React.FC<InlineCounselingFormProps> = ({
   heading = 'Request Personalized Counseling',
   subheading = 'Speak with a Gradsail Global advisor for honest guidance tailored to your profile.',
 }) => {
+  const { cms } = useSiteData();
+  const countriesList = Array.from(
+    new Set([
+      ...cms.destinations.map((d) => (d.name === 'Dubai (UAE)' ? 'Dubai / UAE' : d.name)),
+      ...SITE_CONFIG.countriesList,
+    ])
+  );
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -190,7 +198,7 @@ export const InlineCounselingForm: React.FC<InlineCounselingFormProps> = ({
                 className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 bg-white focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 outline-none"
               >
                 <option value="">Select Country</option>
-                {SITE_CONFIG.countriesList.map((c) => (
+                {countriesList.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>

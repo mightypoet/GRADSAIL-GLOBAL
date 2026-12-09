@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { X, CheckCircle2, AlertCircle, ChevronRight } from 'lucide-react';
 import { SITE_CONFIG, COUNTRY_DIAL_CODES } from '../data/siteContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { CountryFlag } from './CountryFlagBadge';
 
 interface CounselingModalProps {
@@ -21,6 +22,13 @@ export const CounselingModal: React.FC<CounselingModalProps> = ({
   defaultSubject = '',
   sourcePage = 'Site-Wide Counseling Drawer',
 }) => {
+  const { cms } = useSiteData();
+  const countriesList = Array.from(
+    new Set([
+      ...cms.destinations.map((d) => (d.name === 'Dubai (UAE)' ? 'Dubai / UAE' : d.name)),
+      ...SITE_CONFIG.countriesList,
+    ])
+  );
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [countryCode, setCountryCode] = useState('+91');
@@ -396,7 +404,7 @@ export const CounselingModal: React.FC<CounselingModalProps> = ({
                     Primary Target Destination <span className="text-[#E31B23]">*</span>
                   </span>
                   <div className="flex flex-wrap gap-1.5">
-                    {SITE_CONFIG.countriesList.map((country) => {
+                    {countriesList.map((country) => {
                       const active = targetCountry === country;
                       return (
                         <button
@@ -425,7 +433,7 @@ export const CounselingModal: React.FC<CounselingModalProps> = ({
                     Also Considering (Optional)
                   </span>
                   <div className="flex flex-wrap gap-1.5">
-                    {SITE_CONFIG.countriesList
+                    {countriesList
                       .filter((c) => c !== targetCountry && c !== 'Other')
                       .map((country) => {
                         const checked = additionalCountries.includes(country);

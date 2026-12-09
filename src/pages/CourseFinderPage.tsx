@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, RotateCcw, ArrowRight, Bookmark, Check } from 'lucide-react';
-import { COURSE_PATHWAYS, CoursePathwayItem } from '../data/siteContent';
+import { type CoursePathwayItem } from '../data/siteContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { DestinationArtwork } from '../components/VisualArtwork';
 import { CountryFlag, CountryFlagBadge } from '../components/CountryFlagBadge';
 import { PageSEO } from '../components/PageSEO';
@@ -50,6 +51,30 @@ const SUBJECT_FILTERS = [
 ];
 
 export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounseling }) => {
+  const { cms } = useSiteData();
+  const courses = cms.courses;
+
+  const countryFilters = [
+    'All',
+    ...Array.from(
+      new Set([
+        ...COUNTRY_FILTERS.slice(1),
+        ...cms.destinations.map((d) => d.name),
+        ...courses.map((c) => c.country),
+      ])
+    ),
+  ];
+
+  const subjectFilters = [
+    'All',
+    ...Array.from(
+      new Set([
+        ...SUBJECT_FILTERS.slice(1),
+        ...courses.map((c) => c.subjectCategory).filter(Boolean),
+      ])
+    ),
+  ];
+
   const [searchParams, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
   const [selectedCountry, setSelectedCountry] = useState(searchParams.get('country') || 'All');
@@ -62,7 +87,7 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
     const cParam = searchParams.get('country');
     const lParam = searchParams.get('level');
     if (qParam !== null) setQuery(qParam);
-    if (cParam && COUNTRY_FILTERS.includes(cParam)) setSelectedCountry(cParam);
+    if (cParam && countryFilters.includes(cParam)) setSelectedCountry(cParam);
     if (lParam && LEVEL_FILTERS.includes(lParam)) setSelectedLevel(lParam);
   }, [searchParams]);
 
@@ -88,7 +113,7 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
     );
   };
 
-  const filteredCourses = COURSE_PATHWAYS.filter((course) => {
+  const filteredCourses = courses.filter((course) => {
     const matchCountry = selectedCountry === 'All' || course.country === selectedCountry;
     const matchLevel = selectedLevel === 'All' || course.degreeLevel === selectedLevel;
     const matchSubject = selectedSubject === 'All' || course.subjectCategory === selectedSubject;
@@ -99,7 +124,9 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
       course.subjectCategory.toLowerCase().includes(q) ||
       course.country.toLowerCase().includes(q) ||
       course.universityContext.toLowerCase().includes(q) ||
-      course.description.toLowerCase().includes(q);
+      course.description.toLowerCase().includes(q) ||
+      (course.tuitionFee || '').toLowerCase().includes(q) ||
+      (course.eligibilityCriteria || '').toLowerCase().includes(q);
     return matchCountry && matchLevel && matchSubject && matchQuery;
   });
 
@@ -113,7 +140,7 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
   };
 
   const handleBookShortlist = () => {
-    const picked = COURSE_PATHWAYS.filter((c) => shortlistedIds.includes(c.id));
+    const picked = courses.filter((c) => shortlistedIds.includes(c.id));
     if (picked.length === 0) return;
     const first = picked[0];
     onOpenCounseling({
@@ -207,7 +234,7 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                   onChange={(e) => setSelectedSubject(e.target.value)}
                   className="w-full px-3 py-2.5 text-sm rounded-lg border border-slate-300 bg-white outline-none focus:border-sky-600"
                 >
-                  {SUBJECT_FILTERS.map((subj) => (
+                  {subjectFilters.map((subj) => (
                     <option key={subj} value={subj}>
                       {subj === 'All' ? 'All Subject Areas' : subj}
                     </option>
@@ -220,7 +247,7 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
             <div className="pt-3 border-t border-slate-100 space-y-2">
               <p className="text-xs font-semibold text-slate-700">Filter by Study Destination</p>
               <div className="flex flex-wrap items-center gap-1.5">
-                {COUNTRY_FILTERS.map((country) => (
+                {countryFilters.map((country) => (
                   <button
                     key={country}
                     type="button"
@@ -240,7 +267,7 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                         className="w-4 h-3 rounded-[2px] shrink-0 ring-1 ring-black/10"
                       />
                     )}
-                    <span>{country === 'All' ? 'All 6 Destinations' : country}</span>
+                    <span>{country === 'All' ? 'All Destinations' : country}</span>
                   </button>
                 ))}
               </div>
@@ -249,7 +276,7 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
             {/* Active Summary Bar */}
             <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600">
               <span className="tabular-nums font-medium">
-                Showing {filteredCourses.length} of {COURSE_PATHWAYS.length} academic pathways
+                Showing {filteredCourses.length} of {courses.length} academic pathways
               </span>
               <div className="flex items-center gap-4">
                 {shortlistedIds.length > 0 && (
@@ -357,6 +384,18 @@ export const CourseFinderPage: React.FC<CourseFinderPageProps> = ({ onOpenCounse
                             <strong className="text-slate-900">Intakes:</strong>{' '}
                             {course.intakeOptions}
                           </p>
+                          {course.tuitionFee && (
+                            <p>
+                              <strong className="text-slate-900">Indicative Tuition:</strong>{' '}
+                              {course.tuitionFee}
+                            </p>
+                          )}
+                          {course.eligibilityCriteria && (
+                            <p>
+                              <strong className="text-slate-900">Eligibility:</strong>{' '}
+                              {course.eligibilityCriteria}
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>

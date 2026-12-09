@@ -2,9 +2,17 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, AlertCircle, RotateCcw, ChevronRight } from 'lucide-react';
 import { SITE_CONFIG } from '../data/siteContent';
+import { useSiteData } from '../context/SiteDataContext';
 import { CountryFlag } from './CountryFlagBadge';
 
 export const EligibilityForm: React.FC = () => {
+  const { cms } = useSiteData();
+  const countriesList = Array.from(
+    new Set([
+      ...cms.destinations.map((d) => (d.name === 'Dubai (UAE)' ? 'Dubai / UAE' : d.name)),
+      ...SITE_CONFIG.countriesList,
+    ])
+  );
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -277,7 +285,7 @@ export const EligibilityForm: React.FC = () => {
           role="group"
           aria-label="Select your preferred study destination country"
         >
-          {SITE_CONFIG.countriesList.map((country) => {
+          {countriesList.map((country) => {
             const active = preferredCountry === country;
             return (
               <button

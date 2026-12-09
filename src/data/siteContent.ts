@@ -1926,11 +1926,13 @@ export const WHY_CHOOSE_ITEMS = [
 export interface CoursePathwayItem {
   id: string;
   title: string;
-  country: 'United Kingdom' | 'Australia' | 'Germany' | 'Dubai (UAE)' | 'France' | 'South Korea';
+  country: string;
   countrySlug: string;
   degreeLevel: 'Undergraduate' | 'Postgraduate' | 'Doctoral / PhD' | 'Diploma / Foundation';
   subjectCategory: string;
   duration: string;
+  tuitionFee?: string;
+  eligibilityCriteria?: string;
   universityContext: string;
   languageRequirement: string;
   intakeOptions: string;

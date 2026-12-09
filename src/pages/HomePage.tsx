@@ -13,18 +13,14 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import {
-  DESTINATIONS,
   JOURNEY_STEPS,
-  SCHOLARSHIP_CATEGORIES,
-  RESOURCES,
   WHY_CHOOSE_ITEMS,
-  SERVICES,
   STUDENT_ESSENTIALS,
   COUNSELING_SESSIONS,
   UNIVERSITY_CATEGORY_MARQUEE,
   ADVISORY_UPDATES,
-  SITE_CONFIG,
 } from '../data/siteContent';
+import { useSiteData, isSafeExternalOrRelativeUrl } from '../context/SiteDataContext';
 import {
   HeroCampusIllustration,
   CounselingSessionIllustration,
@@ -102,6 +98,8 @@ const SCHOLARSHIP_COUNTRIES = [
 
 export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
   const navigate = useNavigate();
+  const { cms } = useSiteData();
+  const { destinations, services, scholarships, resources, siteSettings } = cms;
 
   // Hero Course Finder bar state
   const [heroQuery, setHeroQuery] = useState('');
@@ -143,10 +141,28 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
 
   const visibleDestinations =
     activeRegionTab === 'all'
-      ? DESTINATIONS
-      : DESTINATIONS.filter((d) => DESTINATION_REGION_MAP[d.slug] === activeRegionTab);
+      ? destinations
+      : destinations.filter((d) => {
+          const mapped = DESTINATION_REGION_MAP[d.slug];
+          if (mapped) return mapped === activeRegionTab;
+          if (activeRegionTab === 'Europe') return /europe/i.test(d.regionLabel);
+          if (activeRegionTab === 'Asia-Pacific')
+            return /asia|pacific|oceania/i.test(d.regionLabel);
+          if (activeRegionTab === 'Middle East') return /middle east|gulf|uae/i.test(d.regionLabel);
+          return true;
+        });
 
-  const filteredScholarships = SCHOLARSHIP_CATEGORIES.filter((item) => {
+  const scholarshipCountries = [
+    'All',
+    ...Array.from(
+      new Set([
+        ...SCHOLARSHIP_COUNTRIES.slice(1),
+        ...destinations.map((d) => d.name),
+      ])
+    ),
+  ];
+
+  const filteredScholarships = scholarships.filter((item) => {
     const matchCategory =
       scholarshipCategory === 'All' || item.fundingCategory === scholarshipCategory;
     const matchCountry =
@@ -175,11 +191,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-6">
               <span className="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-[#D8F48C] text-[#0E1E25] tracking-wide uppercase">
-                {SITE_CONFIG.brandPromise}
+                {siteSettings.brandPromise}
               </span>
 
               <h1 className="font-serif-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08] text-[#0E1E25]">
-                {SITE_CONFIG.tagline}
+                {siteSettings.tagline}
               </h1>
 
               <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
@@ -213,9 +229,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
             </div>
           </div>
 
-          {/* 6 Floating Destination Quick-Access Cards */}
+          {/* Floating Destination Quick-Access Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
-            {DESTINATIONS.map((dest) => (
+            {destinations.map((dest) => (
               <Link
                 key={dest.slug}
                 to={`/destinations/${dest.slug}`}
@@ -273,12 +289,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
                 className="w-full py-2 text-sm font-medium bg-transparent outline-none text-[#0E1E25]"
               >
                 <option value="All">All Destinations</option>
-                <option value="United Kingdom">United Kingdom</option>
-                <option value="Australia">Australia</option>
-                <option value="Germany">Germany</option>
-                <option value="Dubai (UAE)">Dubai (UAE)</option>
-                <option value="France">France</option>
-                <option value="South Korea">South Korea</option>
+                {destinations.map((dest) => (
+                  <option key={dest.slug} value={dest.name}>
+                    {dest.name}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -510,7 +525,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
                 Where Will You Study?
               </p>
               <h2 className="font-serif-display text-3xl sm:text-4xl font-bold text-[#0E1E25]">
-                Explore Our 6 Global Study Destinations
+                Explore Our {destinations.length} Global Study Destinations
               </h2>
             </div>
 
@@ -526,7 +541,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
                       : 'bg-white border border-slate-200 text-slate-700 hover:border-[#2835D6]'
                   }`}
                 >
-                  {tab.label}
+                  {tab.id === 'all' ? `All ${destinations.length} Destinations` : tab.label}
                 </button>
               ))}
             </div>
@@ -536,12 +551,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
             {visibleDestinations.map((dest) => (
               <article
                 key={dest.slug}
-                className="bg-white rounded-3xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-[#2835D6]/40 transition-colors shadow-2xs"
+                className="group bg-white rounded-3xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:-translate-y-1.5 hover:border-[#2835D6]/45 hover:shadow-xl transition-all duration-300 shadow-2xs"
               >
                 <div>
-                  <div className="relative">
+                  <div className="relative overflow-hidden">
                     <DestinationArtwork slug={dest.slug} className="h-44" />
-                    <div className="absolute top-3 left-3">
+                    <div className="absolute top-3 left-3 transition-transform duration-300 group-hover:scale-105">
                       <CountryFlagBadge
                         country={dest.slug}
                         label={dest.name}
@@ -557,7 +572,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
                       </span>
                       <span className="text-slate-500">{dest.shortName}</span>
                     </div>
-                    <h3 className="font-serif-display text-2xl font-bold text-[#0E1E25]">
+                    <h3 className="font-serif-display text-2xl font-bold text-[#0E1E25] group-hover:text-[#2835D6] transition-colors duration-300">
                       Study in {dest.name}
                     </h3>
                     <p className="text-sm text-slate-600 leading-relaxed">{dest.shortDescription}</p>
@@ -574,7 +589,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
                     className="inline-flex items-center gap-1 text-xs font-bold text-[#2835D6] hover:underline"
                   >
                     <span>Destination Guide</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ChevronRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                   <button
                     type="button"
@@ -584,7 +599,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
                         source: `Destination Explorer: ${dest.name}`,
                       })
                     }
-                    className="px-4 py-2 text-xs font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full transition-colors cursor-pointer"
+                    className="px-4 py-2 text-xs font-bold text-white bg-[#E31B23] hover:bg-[#C8141B] rounded-full shadow-xs group-hover:shadow-sm transition-all cursor-pointer"
                   >
                     Apply Now &gt;
                   </button>
@@ -611,7 +626,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {SERVICES.map((svc) => (
+            {services.map((svc) => (
               <Link
                 key={svc.slug}
                 to={`/services/${svc.slug}`}
@@ -960,9 +975,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
                   onChange={(e) => setScholarshipCountry(e.target.value)}
                   className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-[#F8F8F6] outline-none"
                 >
-                  {SCHOLARSHIP_COUNTRIES.map((c) => (
+                  {scholarshipCountries.map((c) => (
                     <option key={c} value={c}>
-                      {c === 'All' ? 'All 6 Countries' : c}
+                      {c === 'All' ? `All ${destinations.length} Countries` : c}
                     </option>
                   ))}
                 </select>
@@ -1048,7 +1063,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {RESOURCES.slice(0, 4).map((res) => (
+              {resources.slice(0, 4).map((res) => (
                 <article
                   key={res.id}
                   className="bg-[#F8F8F6] rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4 hover:border-[#2835D6]/50 transition-colors"
@@ -1079,7 +1094,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenCounseling }) => {
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Read Guide</span>
                     </Link>
-                    {res.downloadUrl && (
+                    {res.downloadUrl && isSafeExternalOrRelativeUrl(res.downloadUrl) && (
                       <a
                         href={res.downloadUrl}
                         download
